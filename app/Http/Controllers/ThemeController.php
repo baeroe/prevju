@@ -12,11 +12,7 @@ class ThemeController extends Controller
     {
         abort_unless($mode === 'system' || in_array($mode, self::MODES, true), 404);
 
-        // never back to another host via a forged Referer
-        $back = url()->previous();
-        $target = str_starts_with($back, url('/').'/') || $back === url('/') ? $back : url('/');
-
-        return redirect($target)->withCookie($mode === 'system' ? cookie()->forget('theme') : cookie()->forever('theme', $mode));
+        return redirect($this->backWithinApp())->withCookie($mode === 'system' ? cookie()->forget('theme') : cookie()->forever('theme', $mode));
     }
 
     /** 'light', 'dark' or null; only whitelisted values ever reach the HTML. */
