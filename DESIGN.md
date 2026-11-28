@@ -29,13 +29,15 @@
 
 /* Dunkel (prefers-color-scheme: dark): Tinte und Papier tauschen die Rollen, kein reines Schwarz.
    signal und signal-ink bleiben gleich. */
-:root {
-  --paper:       oklch(0.20 0.02 255);
-  --sheet:       oklch(0.24 0.02 255);    /* bleibt heller als paper */
-  --ink:         oklch(0.94 0.005 95);
-  --ink-muted:   oklch(0.72 0.012 255);
-  --hairline:    oklch(0.34 0.015 255);
-  --danger:      oklch(0.68 0.19 25);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:       oklch(0.20 0.02 255);
+    --sheet:       oklch(0.24 0.02 255);    /* bleibt heller als paper */
+    --ink:         oklch(0.94 0.005 95);
+    --ink-muted:   oklch(0.72 0.012 255);
+    --hairline:    oklch(0.34 0.015 255);
+    --danger:      oklch(0.68 0.19 25);
+  }
 }
 ```
 
