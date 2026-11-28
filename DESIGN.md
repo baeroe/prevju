@@ -29,13 +29,15 @@
 
 /* Dunkel (prefers-color-scheme: dark): Tinte und Papier tauschen die Rollen, kein reines Schwarz.
    signal und signal-ink bleiben gleich. */
-:root {
-  --paper:       oklch(0.20 0.02 255);
-  --sheet:       oklch(0.24 0.02 255);    /* bleibt heller als paper */
-  --ink:         oklch(0.94 0.005 95);
-  --ink-muted:   oklch(0.72 0.012 255);
-  --hairline:    oklch(0.34 0.015 255);
-  --danger:      oklch(0.68 0.19 25);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:       oklch(0.20 0.02 255);
+    --sheet:       oklch(0.24 0.02 255);    /* bleibt heller als paper */
+    --ink:         oklch(0.94 0.005 95);
+    --ink-muted:   oklch(0.72 0.012 255);
+    --hairline:    oklch(0.34 0.015 255);
+    --danger:      oklch(0.68 0.19 25);
+  }
 }
 ```
 
@@ -74,4 +76,4 @@ Schneidmarken (`CropMarks`): vier Winkel außerhalb der Ecken jeder Vorschau, de
 - 2026-10-01: Projekte als Cards wie Sites; die Vorschau blättert alle 4 s durch die Sites des Projekts (Nutzerwunsch). Pausiert bei Hover/Fokus, steht bei reduzierter Bewegung still. Unter `sm` zeigen „Neues Projekt“/„Neue Site“ im Header nur das Icon.
 - 2026-10-01: Admin zweisprachig (en/de), Default Englisch. Sprachumschalter „EN DE“ als schlichte Textlinks: im Header vor MCP, auf Login-, Passwort- und Kundenseite oben rechts. Aktive Sprache in Tinte, die andere gedämpft. Unter `sm` werden Header-Abstände kleiner, damit alles auf 375 px passt.
 - 2026-10-01: Projekte und Sites als eigene Seiten (Nav im Header, auf dem Handy als zweite Zeile). Sites-Seite mit Projekt-Sidebar als Filter und Drop-Ziel; Klick-Alternative ist das Projekt-Label auf jeder Card (WCAG 2.5.7). Varianten und Recherche: Artifact „prevju Projektzuordnung“.
-- 2026-11-28: Dark Mode nach Geräteeinstellung (`prefers-color-scheme`) für alles, was prevju selbst zeichnet: Admin, Login, Passwort- und Projektseite. Gleiche Richtung, nur andere Token-Werte; Entwürfe und Kachel-Vorschauen bleiben hell. Kontrast gemessen (PREV-2). Löst „bewusst nicht gebaut“ ab.
+- 2026-11-28: Dark Mode nach Geräteeinstellung (`prefers-color-scheme`) für alles, was prevju selbst zeichnet: Admin, Login, Passwort- und Projektseite. Gleiche Richtung, nur andere Token-Werte; Entwürfe bleiben unangetastet, Kachel-Vorschauen zeigen sie hell (Firefox, Safari). Dass Chromium den dunklen Modus des Admins an Entwürfe mit eigenem Darkmode weiterreicht, ist bewusst hingenommen: kein CSS-Weg dagegen, und Entwürfe einzufärben widerspräche „Entwürfe bleiben unangetastet“. Kontrast gemessen (PREV-2). Löst „bewusst nicht gebaut“ ab.
