@@ -72,6 +72,8 @@ VitePress in `docs/` mit eigenem `docs/package.json` (nicht im App-Build, nicht 
 
 ## Konventionen und Fallstricke
 
+- Farben nur über die Tokens aus `resources/css/app.css` (`bg-sheet`, `text-ink-muted`, `var(--signal)` …), keine festen oder Paletten-Farben (`bg-white`, `text-gray-500`, `#fff`, `oklch(…)`) und keine `dark:`-Klassen (die hören nur auf die Media Query, nicht auf den Umschalter). `tests/Feature/DesignTokensTest.php` prüft `resources/js` und `resources/views`; begründete Ausnahmen stehen als Liste im Test.
+
 - Upload-Limit 100 MB pro Datei: Validierung in `Admin\SiteController::upload` (`max:102400`) und Hinweistext in `components/dropzone.tsx`. Dockerfile erlaubt 200M (`PHP_UPLOAD_MAX_FILE_SIZE`, `NGINX_CLIENT_MAX_BODY_SIZE`), muss über dem App-Limit bleiben. Beim Ändern alle drei prüfen.
 - Docker-Build hat eine Node-Stage (`--platform=$BUILDPLATFORM`, Assets nur einmal nativ gebaut) und kopiert `public/build` ins PHP-Image.
 - Tests laufen ohne Vite-Build (`withoutVite()` im `TestCase`); Inertia-Tests prüfen, dass die Page-Datei existiert.

@@ -23,5 +23,5 @@ createInertiaApp({
             </TooltipProvider>,
         );
     },
-    progress: { color: 'oklch(0.7 0.19 45)', showSpinner: false },
+    progress: { color: 'var(--signal)', showSpinner: false },
 });
