@@ -8,15 +8,16 @@
 ## Tokens
 
 ```css
+/* light-dark(hell, dunkel): gewählt über color-scheme. Dunkel: Tinte und Papier tauschen die Rollen, kein reines Schwarz. */
 :root {
-  --paper:       oklch(0.968 0.003 95);   /* Bogen, Seitenhintergrund */
-  --sheet:       oklch(0.993 0.002 95);   /* Flächen: Inputs, Dialoge, Preview-Rahmen */
-  --ink:         oklch(0.23 0.025 255);   /* Text, Schneidmarken, Rahmen aktiv */
-  --ink-muted:   oklch(0.50 0.015 255);   /* Sekundärtext */
-  --hairline:    oklch(0.86 0.006 255);   /* Trenner, Rahmen ruhend */
-  --signal:      oklch(0.70 0.19 45);     /* Signal-Orange: nur Primäraktion, Hover-Schneidmarken, Fortschritt */
-  --signal-ink:  oklch(0.23 0.025 255);   /* Text auf Signal: Tinte, nicht Weiß (Kontrast) */
-  --danger:      oklch(0.55 0.20 25);
+  --paper:       light-dark(oklch(0.968 0.003 95), oklch(0.20 0.02 255));    /* Bogen, Seitenhintergrund */
+  --sheet:       light-dark(oklch(0.993 0.002 95), oklch(0.24 0.02 255));    /* Flächen: Inputs, Dialoge, Preview-Rahmen; dunkel heller als paper */
+  --ink:         light-dark(oklch(0.23 0.025 255), oklch(0.94 0.005 95));    /* Text, Schneidmarken, Rahmen aktiv */
+  --ink-muted:   light-dark(oklch(0.50 0.015 255), oklch(0.72 0.012 255));   /* Sekundärtext */
+  --hairline:    light-dark(oklch(0.86 0.006 255), oklch(0.34 0.015 255));   /* Trenner, Rahmen ruhend */
+  --signal:      oklch(0.70 0.19 45);     /* Signal-Orange, beide Modi: nur Primäraktion, Hover-Schneidmarken, Fortschritt */
+  --signal-ink:  oklch(0.23 0.025 255);   /* Text auf Signal, beide Modi: Tinte, nicht Weiß (Kontrast) */
+  --danger:      light-dark(oklch(0.55 0.20 25), oklch(0.68 0.19 25));
 
   --font-display: "Instrument Sans", ui-sans-serif, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, monospace;
@@ -24,24 +25,13 @@
   --radius: 0;
   --dur: 120ms;
   --ease: steps(3, end);  /* Schneidmarken */
-  color-scheme: light dark;
+  color-scheme: light dark;               /* System: folgt dem Gerät */
 }
-
-/* Dunkel (prefers-color-scheme: dark): Tinte und Papier tauschen die Rollen, kein reines Schwarz.
-   signal und signal-ink bleiben gleich. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper:       oklch(0.20 0.02 255);
-    --sheet:       oklch(0.24 0.02 255);    /* bleibt heller als paper */
-    --ink:         oklch(0.94 0.005 95);
-    --ink-muted:   oklch(0.72 0.012 255);
-    --hairline:    oklch(0.34 0.015 255);
-    --danger:      oklch(0.68 0.19 25);
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }   /* Umschalter im Admin */
+:root[data-theme="dark"]  { color-scheme: dark; }
 ```
 
-Im Code stehen hell und dunkel als `light-dark(hell, dunkel)` in einer Zeile pro Token; gewählt wird über `color-scheme` (Gerät, oder `data-theme="light|dark"` auf `<html>` vom Umschalter). Lightning CSS löst `light-dark()` im Build für ältere Browser auf.
+Jeder Wert steht nur einmal, so wie in `resources/css/app.css`. `data-theme` rendert der Server auf `<html>` aus dem Cookie `theme`. Lightning CSS löst `light-dark()` im Build für ältere Browser auf.
 
 Farben nur über Tokens, keine `dark:`-Klassen in Komponenten (Tailwinds `dark:` hört nur auf die Media Query, den Umschalter erreicht es nicht). Ausnahme: das iframe der Vorschau bleibt `bg-white` mit `color-scheme: light`, damit Entwürfe in jedem Modus hell erscheinen (Firefox, Safari; Chromium reicht `prefers-color-scheme` trotzdem durch, Stand 159).
 
