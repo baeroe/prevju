@@ -6,33 +6,28 @@
 
 @source '../views';
 
-/* Tokens: see DESIGN.md */
+/* Tokens: see DESIGN.md. light-dark() picks by color-scheme: the device, or data-theme from the switch */
 :root {
-    --paper: oklch(0.968 0.003 95);
-    --sheet: oklch(0.993 0.002 95);
-    --ink: oklch(0.23 0.025 255);
-    --ink-muted: oklch(0.5 0.015 255);
-    --hairline: oklch(0.86 0.006 255);
+    --paper: light-dark(oklch(0.968 0.003 95), oklch(0.2 0.02 255));
+    --sheet: light-dark(oklch(0.993 0.002 95), oklch(0.24 0.02 255));
+    --ink: light-dark(oklch(0.23 0.025 255), oklch(0.94 0.005 95));
+    --ink-muted: light-dark(oklch(0.5 0.015 255), oklch(0.72 0.012 255));
+    --hairline: light-dark(oklch(0.86 0.006 255), oklch(0.34 0.015 255));
+    /* signal and signal-ink stay: text on orange is ink in both modes */
     --signal: oklch(0.7 0.19 45);
     --signal-ink: oklch(0.23 0.025 255);
-    --danger: oklch(0.55 0.2 25);
+    --danger: light-dark(oklch(0.55 0.2 25), oklch(0.68 0.19 25));
 
     --dur: 120ms;
     --ease: steps(3, end);
 
     color-scheme: light dark;
 }
-
-/* signal and signal-ink stay: text on orange is ink in both modes */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --paper: oklch(0.2 0.02 255);
-        --sheet: oklch(0.24 0.02 255);
-        --ink: oklch(0.94 0.005 95);
-        --ink-muted: oklch(0.72 0.012 255);
-        --hairline: oklch(0.34 0.015 255);
-        --danger: oklch(0.68 0.19 25);
-    }
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
 }
 
 @theme inline {

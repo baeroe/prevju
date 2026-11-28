@@ -41,7 +41,9 @@
 }
 ```
 
-Farben nur über Tokens, keine `dark:`-Klassen in Komponenten (Tailwinds `dark:` hört nur auf die Media Query, ein späterer Umschalter würde es nicht erreichen). Ausnahme: das iframe der Vorschau bleibt `bg-white` mit `color-scheme: light`, damit Entwürfe in jedem Modus hell erscheinen (Firefox, Safari; Chromium reicht `prefers-color-scheme` trotzdem durch, Stand 159).
+Im Code stehen hell und dunkel als `light-dark(hell, dunkel)` in einer Zeile pro Token; gewählt wird über `color-scheme` (Gerät, oder `data-theme="light|dark"` auf `<html>` vom Umschalter). Lightning CSS löst `light-dark()` im Build für ältere Browser auf.
+
+Farben nur über Tokens, keine `dark:`-Klassen in Komponenten (Tailwinds `dark:` hört nur auf die Media Query, den Umschalter erreicht es nicht). Ausnahme: das iframe der Vorschau bleibt `bg-white` mit `color-scheme: light`, damit Entwürfe in jedem Modus hell erscheinen (Firefox, Safari; Chromium reicht `prefers-color-scheme` trotzdem durch, Stand 159).
 
 Spacing: Tailwind-Skala (4px-Raster), keine freien Werte. Keine Schatten. Keine Rundung, nirgends.
 
@@ -77,3 +79,4 @@ Schneidmarken (`CropMarks`): vier Winkel außerhalb der Ecken jeder Vorschau, de
 - 2026-10-01: Admin zweisprachig (en/de), Default Englisch. Sprachumschalter „EN DE“ als schlichte Textlinks: im Header vor MCP, auf Login-, Passwort- und Kundenseite oben rechts. Aktive Sprache in Tinte, die andere gedämpft. Unter `sm` werden Header-Abstände kleiner, damit alles auf 375 px passt.
 - 2026-10-01: Projekte und Sites als eigene Seiten (Nav im Header, auf dem Handy als zweite Zeile). Sites-Seite mit Projekt-Sidebar als Filter und Drop-Ziel; Klick-Alternative ist das Projekt-Label auf jeder Card (WCAG 2.5.7). Varianten und Recherche: Artifact „prevju Projektzuordnung“.
 - 2026-11-28: Dark Mode nach Geräteeinstellung (`prefers-color-scheme`) für alles, was prevju selbst zeichnet: Admin, Login, Passwort- und Projektseite. Gleiche Richtung, nur andere Token-Werte; Entwürfe bleiben unangetastet, Kachel-Vorschauen zeigen sie hell (Firefox, Safari). Dass Chromium den dunklen Modus des Admins an Entwürfe mit eigenem Darkmode weiterreicht, ist bewusst hingenommen: kein CSS-Weg dagegen, und Entwürfe einzufärben widerspräche „Entwürfe bleiben unangetastet“. Kontrast gemessen (PREV-2). Löst „bewusst nicht gebaut“ ab.
+- 2026-11-28: Umschalter System/Hell/Dunkel nur im Admin: Icon-Button (Monitor/Sonne/Mond je nach Modus) neben „EN DE“, Menü mit drei Links und Häkchen am aktuellen Modus. Gemerkt per Cookie, der Server rendert `data-theme`, deshalb kein Aufblitzen und die Passwortseite geht ohne JS. Unter `sm` sitzt der Umschalter rechts in der Nav-Zeile, oben ist bei 375 px kein Platz mehr. Kundenseiten bekommen keinen Umschalter (PREV-4).
