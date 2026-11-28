@@ -49,6 +49,10 @@ The admin, the password pages and the client pages are in English and German. En
 - **Admin:** the language is part of the URL, `APP_URL/en/sites` or `APP_URL/de/sites`. Switch it with **EN / DE** in the header.
 - **Client pages:** the links you send stay the same. Clients switch with **EN / DE** at the top, the choice is remembered in their browser. Your own choice in the admin carries over to client pages you open in the same browser.
 
+## Light and dark
+
+prevju follows the light or dark mode of your device. In the admin header, the icon next to **EN / DE** fixes it to **Light** or **Dark**, **System** goes back to the device. The choice is remembered in this browser and applies to every prevju page you open in it, including the login, password and client pages. Clients don't get a switch; their pages follow their own device. Drafts are never recoloured.
+
 ## What lives where
 
 - **Data:** SQLite database, uploaded sites and the generated `APP_KEY` are in the `prevju-data` volume. Containers can be recreated freely, the volume stays. Don't run `docker compose down -v`, that deletes it.

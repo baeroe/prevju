@@ -6,6 +6,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\UploadController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::get('/{path?}', fn (string $path = 'projects') => redirect('/'.app()->get
 
 // language switch for the client pages, which keep their URLs
 Route::get('/locale/{lang}', LocaleController::class)->name('locale');
+
+// light/dark switch in the admin, remembered for every prevju page in this browser
+Route::get('/theme/{mode}', ThemeController::class)->name('theme');
 
 // signed URL handed out by the MCP tool get_upload_url
 Route::post('/upload/{site}', UploadController::class)->middleware('signed')->name('upload');

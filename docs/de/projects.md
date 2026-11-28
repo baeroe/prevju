@@ -28,7 +28,7 @@ Jedes Verschieben zeigt eine Meldung mit **Rückgängig**. Ein Klick auf ein Pro
 
 Der Projekt-Link (`/project/<slug>`) zeigt für jede Site eine Card mit Live-Vorschau, sortiert nach letzter Änderung. Ein Klick öffnet die Site. Sites ohne HTML-Datei (etwa eine neue Version vor dem Upload) erscheinen dort noch nicht.
 
-Projektseite und Passwortseiten folgen dem Hell- oder Dunkelmodus des Geräts. Die Entwürfe selbst bleiben, wie sie hochgeladen wurden.
+Projektseite und Passwortseiten folgen dem Hell- oder Dunkelmodus des Geräts (deine eigene Wahl aus dem Admin gilt in deinem Browser, siehe [Einrichtung](/de/setup#hell-und-dunkel)). Die Entwürfe selbst bleiben, wie sie hochgeladen wurden.
 
 ## Passwörter
 

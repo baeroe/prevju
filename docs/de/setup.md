@@ -49,6 +49,10 @@ Admin, Passwortseiten und Kundenseiten gibt es auf Englisch und Deutsch. Standar
 - **Admin:** Die Sprache steht in der URL, `APP_URL/en/sites` oder `APP_URL/de/sites`. Umschalten mit **EN / DE** im Header.
 - **Kundenseiten:** Die Links, die du verschickst, bleiben gleich. Kunden schalten mit **EN / DE** oben um, die Wahl merkt sich ihr Browser. Deine eigene Wahl im Admin gilt auch für Kundenseiten, die du im selben Browser öffnest.
 
+## Hell und dunkel
+
+prevju folgt dem Hell- oder Dunkelmodus deines Geräts. Im Admin legt das Symbol neben **EN / DE** im Header ihn auf **Hell** oder **Dunkel** fest, **System** folgt wieder dem Gerät. Die Wahl merkt sich dieser Browser, sie gilt für alle prevju-Seiten, die du darin öffnest, auch für Login, Passwort- und Kundenseiten. Kunden bekommen keinen Umschalter, ihre Seiten folgen ihrem eigenen Gerät. Entwürfe werden nie umgefärbt.
+
 ## Was wo liegt
 
 - **Daten:** SQLite-Datenbank, hochgeladene Sites und der erzeugte `APP_KEY` liegen im Volume `prevju-data`. Container kannst du beliebig neu erstellen, das Volume bleibt. Kein `docker compose down -v`, das löscht es.
