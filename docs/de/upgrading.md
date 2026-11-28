@@ -10,6 +10,11 @@ Version gepinnt? Dann zuerst den Tag in der `docker-compose.yml` ändern. Alle V
 
 ## Hinweise pro Version
 
+### 0.6
+
+- Neu: Darkmode. prevju folgt dem Hell- oder Dunkelmodus des Geräts; im Admin lässt er sich auf Hell oder Dunkel festlegen (siehe [Einrichtung](/de/setup#hell-und-dunkel)). Entwürfe werden nie umgefärbt.
+- Beim Update ist nichts zu tun.
+
 ### 0.5
 
 - Neu: [Aufrufe](/de/visits). Die Cards zeigen, wann eine Site oder ein Projekt zuletzt geöffnet wurde, die Seiten einer Site und eines Projekts listen jeden Aufruf mit Gerät und Browser. Anonym: keine IP-Adressen, keine Cookies. Aufrufe bleiben 90 Tage gespeichert; ändern lässt sich das mit `VISITS_RETENTION_DAYS` (`0` schaltet die Zählung ab), durchgereicht in `docker-compose.yml`. Erwähne die Zählung in deiner Datenschutzerklärung.
