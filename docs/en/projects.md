@@ -28,6 +28,8 @@ Every move shows a message with **Undo**. Click a project on the left to see onl
 
 The project link (`/project/<slug>`) shows a card with a live preview for each site, sorted by last change. A click opens the site. Sites without an HTML file (e.g. a new version before its upload) don't show up yet.
 
+The project page and the password pages follow the light or dark mode of the client's device. The drafts themselves stay exactly as uploaded.
+
 ## Passwords
 
 ![Password page of a project](/screenshots/en/password.png)
