@@ -12,6 +12,7 @@ Jede Site wird unter `<APP_URL>/s/<slug>/` ausgeliefert, nicht im Root der Domai
 | SPA mit History-Routing (`BrowserRouter`) | ⚠️ | Geht, aber der Build muss den Slug der Site kennen, siehe unten |
 | Neu laden / Deep-Link in eine SPA-Route | ✅ | Unbekannte Pfade ohne Dateiendung liefern die `index.html` der Site |
 | Server-Code (PHP, Node, APIs) | ❌ | Nur Dateien |
+| Darkmode im Entwurf (`prefers-color-scheme`) | ✅ | Folgt dem Gerät des Besuchers. Die Vorschauen im Admin zeigen in Firefox und Safari die helle Fassung, in Chrome den Modus des Admins |
 
 **Vite, Hash-Routing** (am einfachsten, funktioniert mit jedem Slug):
 

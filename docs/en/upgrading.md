@@ -10,6 +10,11 @@ Pinned a version? Change the tag in `docker-compose.yml` first. All versions and
 
 ## Notes per version
 
+### 0.6
+
+- New: dark mode. prevju follows the light or dark mode of the device; in the admin you can fix it to light or dark (see [Setup](/en/setup#light-and-dark)). Drafts are never recoloured.
+- Nothing to change on upgrade.
+
 ### 0.5
 
 - New: [visits](/en/visits). Cards show when a site or project was last opened, the site and project pages list each visit with device and browser. Anonymous: no IP addresses, no cookies. Visits are kept for 90 days; change it with `VISITS_RETENTION_DAYS` (`0` turns counting off) and pass it on in `docker-compose.yml`. Mention it in your privacy policy.

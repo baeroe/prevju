@@ -11,10 +11,6 @@ class LocaleController extends Controller
     {
         abort_unless(in_array($lang, SetLocale::LOCALES, true), 404);
 
-        // never back to another host via a forged Referer
-        $back = url()->previous();
-        $target = str_starts_with($back, url('/').'/') || $back === url('/') ? $back : url('/');
-
-        return redirect($target)->withCookie(cookie()->forever('locale', $lang));
+        return redirect($this->backWithinApp())->withCookie(cookie()->forever('locale', $lang));
     }
 }

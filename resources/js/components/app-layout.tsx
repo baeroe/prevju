@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { path, t } from '@/lib/i18n';
 import { LocaleSwitch } from '@/components/locale-switch';
+import { ThemeSwitch } from '@/components/theme-switch';
 
 /** Projects and sites; on phones it moves to its own row under the header. */
 function MainNav({ className }: { className?: string }) {
@@ -48,6 +49,7 @@ export function AppLayout({ actions, children }: { actions?: React.ReactNode; ch
                     <div className="flex items-center gap-1 sm:gap-2">
                         {actions}
                         <LocaleSwitch />
+                        <ThemeSwitch className="max-sm:hidden" />
                         <Button variant="ghost" className="max-sm:px-2" asChild>
                             <Link href={path('/tokens')}>API & MCP</Link>
                         </Button>
@@ -58,7 +60,11 @@ export function AppLayout({ actions, children }: { actions?: React.ReactNode; ch
                         </Tooltip>
                     </div>
                 </div>
-                <MainNav className="flex gap-1 border-t px-2 py-1 sm:hidden" />
+                {/* phones: the theme switch joins the nav row, the top row has no room left at 375 px */}
+                <div className="flex items-center justify-between border-t px-2 sm:hidden">
+                    <MainNav className="flex gap-1 py-1" />
+                    <ThemeSwitch />
+                </div>
             </header>
             <main id="main" className="mx-auto max-w-6xl scroll-mt-4 px-6 pt-10 pb-24">{children}</main>
         </div>

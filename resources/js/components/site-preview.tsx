@@ -34,7 +34,8 @@ export function SitePreview({ site }: { site: Pick<SiteCard, 'name' | 'preview_u
                         tabIndex={-1}
                         aria-hidden
                         className="pointer-events-none absolute top-0 left-0 origin-top-left border-0 bg-white"
-                        style={{ width: VIEWPORT, height: VIEWPORT / 1.6, transform: `scale(${scale})` }}
+                        // colorScheme light keeps drafts light in a dark admin (Firefox, Safari; Chromium 159 ignores it)
+                        style={{ width: VIEWPORT, height: VIEWPORT / 1.6, transform: `scale(${scale})`, colorScheme: 'light' }}
                     />
                 )
             ) : (

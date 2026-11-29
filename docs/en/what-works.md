@@ -12,6 +12,7 @@ Every site is served under `<APP_URL>/s/<slug>/`, not at the domain root. That d
 | SPA with history routing (`BrowserRouter`) | ⚠️ | Works, but the build must know the site's slug, see below |
 | Reload / deep link into an SPA route | ✅ | Unknown paths without a file extension serve the site's `index.html` |
 | Server code (PHP, Node, APIs) | ❌ | Files only |
+| Dark mode in the draft (`prefers-color-scheme`) | ✅ | Follows the visitor's device. The previews in the admin show the light version in Firefox and Safari, in Chrome the admin's mode |
 
 **Vite, hash routing** (simplest, works for any slug):
 
