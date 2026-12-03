@@ -11,6 +11,6 @@ class SiteResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [...$this->summary(), ...$this->visitStats()];
+        return [...$this->summary(), ...$this->visitStats(), 'open_comment_count' => $this->openCommentCount()];
     }
 }

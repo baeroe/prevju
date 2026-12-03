@@ -42,16 +42,21 @@ A site looks like this:
     "id": 3,
     "name": "Relaunch v2",
     "url": "https://preview.example.com/s/k3j9x0aq1b/",
+    "review_url": "https://preview.example.com/view/k3j9x0aq1b",
     "has_password": true,
     "project_id": 1,
+    "comments_enabled": false,
     "file_count": 14,
     "has_html": true,
     "updated_at": "2026-10-28T13:12:00+00:00",
     "view_count": 4,
-    "last_viewed_at": "2026-10-28T14:32:10+00:00"
+    "last_viewed_at": "2026-10-28T14:32:10+00:00",
+    "open_comment_count": 2
   }
 }
 ```
+
+`url` is the bare draft, `review_url` prevju's [view](/en/projects#the-view-around-a-draft) around it. Both lead to this one site only. With `comments_enabled` (switch it with `PATCH`) clients can [comment](/en/comments) in the view, so send them `review_url`; `open_comment_count` counts open comments. There are no endpoints for the comments themselves.
 
 ## Uploading
 

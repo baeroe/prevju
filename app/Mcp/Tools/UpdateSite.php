@@ -9,7 +9,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
-#[Description('Rename a site, set or remove its password, or move it into or out of a project. Omitted fields stay as they are.')]
+#[Description('Rename a site, set or remove its password, move it into or out of a project, or let clients comment. Omitted fields stay as they are.')]
 #[IsIdempotent]
 class UpdateSite extends SiteTool
 {
@@ -22,6 +22,7 @@ class UpdateSite extends SiteTool
             'clear_password' => 'boolean',
             'project_id' => 'nullable|integer|exists:projects,id',
             'clear_project' => 'boolean',
+            'comments_enabled' => 'boolean',
         ]);
 
         if (isset($data['name'])) {
@@ -37,6 +38,9 @@ class UpdateSite extends SiteTool
         } elseif ($data['clear_project'] ?? false) {
             $site->project_id = null;
         }
+        if (isset($data['comments_enabled'])) {
+            $site->comments_enabled = $data['comments_enabled'];
+        }
         $site->save();
 
         return Response::json($site->summary());
@@ -51,6 +55,7 @@ class UpdateSite extends SiteTool
             'clear_password' => $schema->boolean()->description('true removes the password, the site becomes public'),
             'project_id' => $schema->integer()->description('Move the site into this project'),
             'clear_project' => $schema->boolean()->description('true takes the site out of its project'),
+            'comments_enabled' => $schema->boolean()->description('true lets clients comment in the view at review_url (send them review_url then), false hides their comments'),
         ];
     }
 }

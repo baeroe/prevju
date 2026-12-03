@@ -4,7 +4,7 @@ import llmstxt from 'vitepress-plugin-llms';
 const pages = (prefix: string, t: Record<string, string>): DefaultTheme.SidebarItem[] => [
     {
         text: t.guide,
-        items: ['setup', 'reverse-proxy', 'uploading', 'projects', 'visits', 'what-works', 'api', 'mcp', 'upgrading'].map((p) => ({ text: t[p], link: `${prefix}/${p}` })),
+        items: ['setup', 'reverse-proxy', 'uploading', 'projects', 'comments', 'visits', 'what-works', 'api', 'mcp', 'upgrading'].map((p) => ({ text: t[p], link: `${prefix}/${p}` })),
     },
 ];
 
@@ -14,6 +14,7 @@ const en = {
     'reverse-proxy': 'Reverse proxy',
     uploading: 'Uploading',
     projects: 'Projects',
+    comments: 'Comments',
     visits: 'Visits',
     api: 'REST API',
     'what-works': 'What works',
@@ -27,6 +28,7 @@ const de = {
     'reverse-proxy': 'Reverse-Proxy',
     uploading: 'Hochladen',
     projects: 'Projekte',
+    comments: 'Kommentare',
     visits: 'Aufrufe',
     api: 'REST-API',
     'what-works': 'Was funktioniert',

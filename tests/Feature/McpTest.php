@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mcp\Servers\PrevjuServer;
 use App\Mcp\Tools;
+use App\Models\Comment;
 use App\Models\Project;
 use App\Models\Site;
 use App\Models\User;
@@ -12,6 +13,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Tests\TestCase;
 
@@ -54,7 +57,7 @@ class McpTest extends TestCase
         $this->postJson('/mcp', $call, ['Authorization' => "Bearer {$token->plainTextToken}"])
             ->assertOk()
             ->assertJsonPath('result.tools.0.name', 'get-compatibility')
-            ->assertJsonCount(13, 'result.tools');
+            ->assertJsonCount(15, 'result.tools');
 
         $token->accessToken->delete();
         auth()->forgetGuards();
@@ -154,6 +157,16 @@ class McpTest extends TestCase
         PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'clear_password' => true])
             ->assertOk()->assertSee('"has_password":false');
         $this->assertNull($this->site->fresh()->password);
+    }
+
+    public function test_create_and_update_site_switch_client_comments(): void
+    {
+        PrevjuServer::tool(Tools\CreateSite::class, ['name' => 'Mit Kommentaren', 'comments_enabled' => true])->assertOk()->assertSee('"comments_enabled":true');
+        $this->assertTrue(Site::where('name', 'Mit Kommentaren')->value('comments_enabled'));
+
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'comments_enabled' => true])->assertOk()->assertSee('"comments_enabled":true');
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'name' => 'x'])->assertOk()->assertSee('"comments_enabled":true');
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'comments_enabled' => false])->assertOk()->assertSee('"comments_enabled":false');
     }
 
     // --- write-files ---
@@ -303,7 +316,7 @@ class McpTest extends TestCase
         $texts = array_map(fn ($t) => (new $t)->description(), $tools);
         $texts[] = (new \ReflectionClass(PrevjuServer::class))->getAttributes(Instructions::class)[0]->getArguments()[0];
 
-        preg_match_all('/\b(?:list|get|create|update|write|delete|clear)-[a-z-]+/', implode("\n", $texts), $m);
+        preg_match_all('/\b(?:list|get|create|update|write|delete|clear|reply)-[a-z-]+/', implode("\n", $texts), $m);
         $this->assertNotEmpty($m[0]);
         $this->assertSame([], array_values(array_diff(array_unique($m[0]), $names)));
     }
@@ -343,5 +356,116 @@ class McpTest extends TestCase
         $this->assertSame($project->id, $this->site->fresh()->project_id, 'omitted project stays');
         PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'clear_project' => true])
             ->assertOk()->assertSee('"project_id":null');
+    }
+
+    // --- comments ---
+
+    private function thread(string $author, string $body, ?Site $site = null): Comment
+    {
+        return ($site ?? $this->site)->comments()->create(['author' => $author, 'author_name' => $author === Comment::GUEST ? 'Kunde' : null, 'body' => $body]);
+    }
+
+    public function test_list_comments_filters_by_site_project_and_status(): void
+    {
+        $project = Project::create(['name' => 'Relaunch']);
+        $other = Site::create(['name' => 'Variante B', 'project_id' => $project->id]);
+        $this->site->update(['project_id' => $project->id]);
+        $outside = Site::create(['name' => 'Fremd']);
+        $open = $this->thread(Comment::ADMIN, 'Logo größer');
+        $done = $this->thread(Comment::ADMIN, 'Farbe');
+        $done->update(['resolved_at' => now()]);
+        $this->thread(Comment::GUEST, 'Text B', $other);
+        $this->thread(Comment::ADMIN, 'nie zu sehen', $outside);
+
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => $this->site->id])
+            ->assertOk()->assertSee(['Logo größer', '"site_name":"Kampagne Herbst"'])->assertDontSee(['Farbe', 'Text B', 'nie zu sehen']);
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => $this->site->id, 'status' => 'resolved'])
+            ->assertOk()->assertSee('Farbe')->assertDontSee('Logo größer');
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => $this->site->id, 'status' => 'all'])
+            ->assertOk()->assertSee(['Farbe', 'Logo größer']);
+        PrevjuServer::tool(Tools\ListComments::class, ['project_id' => $project->id])
+            ->assertOk()->assertSee(['Logo größer', 'Text B', '"site_name":"Variante B"'])->assertDontSee(['Farbe', 'nie zu sehen']);
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => $this->site->id, 'limit' => 1, 'status' => 'all'])
+            ->assertOk()->assertSee('Farbe')->assertDontSee('Logo größer');
+
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => 999])->assertHasErrors(['No site with ID 999.']);
+        PrevjuServer::tool(Tools\ListComments::class, ['project_id' => 999])->assertHasErrors(['No project with ID 999.']);
+        PrevjuServer::tool(Tools\ListComments::class, ['site_id' => $this->site->id, 'status' => 'neu'])->assertHasErrors();
+        PrevjuServer::tool(Tools\ListComments::class, [])->assertHasErrors();
+        $this->assertTrue((new Tools\ListComments)->toArray()['annotations']['readOnlyHint']);
+    }
+
+    public function test_list_comments_marks_guest_text_untrusted_and_visibility_follows_first_author(): void
+    {
+        $guest = $this->thread(Comment::GUEST, 'vom Kunden');
+        $guest->replies()->create(['site_id' => $this->site->id, 'author' => Comment::ADMIN, 'body' => 'Antwort Admin']);
+        $admin = $this->thread(Comment::ADMIN, 'intern');
+        $admin->replies()->create(['site_id' => $this->site->id, 'author' => Comment::GUEST, 'author_name' => 'X', 'body' => 'Gast-Antwort']);
+        $admin->update(['page' => './kontakt.html', 'anchor' => ['selector' => 'h1', 'html' => '<h1>', 'text' => 'Hi', 'x' => 0.5, 'y' => 0.5, 'viewport' => 1280]]);
+
+        foreach ([false, true] as $enabled) {
+            $this->site->update(['comments_enabled' => $enabled]);
+            $byId = collect($this->list())->keyBy('id');
+
+            $this->assertTrue($byId[$guest->id]['untrusted']);
+            $this->assertTrue($byId[$guest->id]['visible_to_client'], 'guest thread is for the client, switch or not');
+            $this->assertFalse($byId[$guest->id]['replies'][0]['untrusted']);
+            $this->assertFalse($byId[$admin->id]['untrusted']);
+            $this->assertFalse($byId[$admin->id]['visible_to_client']);
+            $this->assertTrue($byId[$admin->id]['replies'][0]['untrusted']);
+            $this->assertSame('./kontakt.html', $byId[$admin->id]['page']);
+            $this->assertSame('h1', $byId[$admin->id]['anchor']['selector']);
+            $this->assertNull($byId[$guest->id]['anchor']);
+        }
+    }
+
+    private function list(array $args = []): array
+    {
+        $tool = new Tools\ListComments;
+        $response = $tool->handle(new Request(['site_id' => $this->site->id, 'status' => 'all', ...$args]));
+
+        return json_decode((string) $response->content(), true)['comments'];
+    }
+
+    public function test_reply_comment_answers_resolves_and_reopens_with_the_token_name(): void
+    {
+        $thread = $this->thread(Comment::GUEST, 'Logo größer');
+        $user = User::factory()->create();
+        $user->withAccessToken($user->createToken('Claude Code')->accessToken);
+
+        PrevjuServer::actingAs($user)->tool(Tools\ReplyComment::class, ['comment_id' => $thread->id, 'body' => 'Ist größer.', 'resolved' => true])
+            ->assertOk()->assertSee(['Ist größer.', '"resolved":true', '"author":"agent"', '"author_name":"Claude Code"']);
+        $reply = $thread->replies()->sole();
+        $this->assertSame(Comment::AGENT, $reply->author);
+        $this->assertSame('Claude Code', $reply->author_name);
+        $this->assertNotNull($thread->fresh()->resolved_at);
+
+        // a reply without resolved keeps the status
+        PrevjuServer::actingAs($user)->tool(Tools\ReplyComment::class, ['comment_id' => $thread->id, 'body' => 'Noch was.'])->assertOk();
+        $this->assertNotNull($thread->fresh()->resolved_at);
+
+        PrevjuServer::tool(Tools\ReplyComment::class, ['comment_id' => $thread->id, 'resolved' => false])->assertOk()->assertSee('"resolved":false');
+        $this->assertNull($thread->fresh()->resolved_at);
+        $this->assertSame(2, $thread->replies()->count());
+
+        // guests see "team", never the token's name
+        $this->site->update(['comments_enabled' => true]);
+        auth()->forgetGuards();
+        $this->withSession(['site.'.$this->site->id => true])->get('/view/abc123')
+            ->assertInertia(fn (Assert $page) => $page->where('comments.0.replies.0.author', 'team')->where('comments.0.replies.0.author_name', null))
+            ->assertDontSee('Claude Code');
+    }
+
+    public function test_reply_comment_rejects_missing_input_unknown_ids_and_replies(): void
+    {
+        $thread = $this->thread(Comment::ADMIN, 'intern');
+        $reply = $thread->replies()->create(['site_id' => $this->site->id, 'author' => Comment::ADMIN, 'body' => 'r']);
+
+        PrevjuServer::tool(Tools\ReplyComment::class, ['comment_id' => $thread->id])->assertHasErrors(['Give body, resolved or both.']);
+        PrevjuServer::tool(Tools\ReplyComment::class, ['comment_id' => $thread->id, 'body' => '  '])->assertHasErrors(['Give body, resolved or both.']);
+        PrevjuServer::tool(Tools\ReplyComment::class, ['comment_id' => 999, 'body' => 'x'])->assertHasErrors(['No comment with ID 999.']);
+        PrevjuServer::tool(Tools\ReplyComment::class, ['comment_id' => $reply->id, 'body' => 'x'])->assertHasErrors(["Comment {$reply->id} is a reply."]);
+        PrevjuServer::tool(Tools\ReplyComment::class, ['body' => 'x'])->assertHasErrors();
+        $this->assertSame(1, Comment::where('parent_id', $thread->id)->count());
     }
 }

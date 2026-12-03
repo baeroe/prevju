@@ -10,6 +10,14 @@ Pinned a version? Change the tag in `docker-compose.yml` first. All versions and
 
 ## Notes per version
 
+### 0.7
+
+- New: [the view around a draft](/en/projects#the-view-around-a-draft) at `/view/…` and `/project/…/…`, with a switcher to the other sites of the project, and [comments](/en/comments) on the whole draft or on a marked place.
+- Cards on the client's project page now open the view. `/s/…` links stay the same.
+- New MCP tools `list-comments` and `reply-comment`. Connected MCP clients see them after a reconnect.
+- If you let clients comment, mention it in your privacy policy: name and text are stored (see [Privacy](/en/comments#privacy)).
+- The database migrates on start, nothing else to do on upgrade.
+
 ### 0.6
 
 - New: dark mode. prevju follows the light or dark mode of the device; in the admin you can fix it to light or dark (see [Setup](/en/setup#light-and-dark)). Drafts are never recoloured.

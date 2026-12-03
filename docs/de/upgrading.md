@@ -10,6 +10,14 @@ Version gepinnt? Dann zuerst den Tag in der `docker-compose.yml` ändern. Alle V
 
 ## Hinweise pro Version
 
+### 0.7
+
+- Neu: [die Ansicht um den Entwurf](/de/projects#die-ansicht-um-den-entwurf) unter `/view/…` und `/project/…/…`, mit Umschalter zu den anderen Sites des Projekts, und [Kommentare](/de/comments) zum ganzen Entwurf oder zu einer markierten Stelle.
+- Die Cards auf der Projektseite für Kunden öffnen jetzt die Ansicht. `/s/…`-Links bleiben gleich.
+- Neue MCP-Tools `list-comments` und `reply-comment`. Verbundene MCP-Clients sehen sie nach einem Reconnect.
+- Wenn du Kunden kommentieren lässt, ergänze deine Datenschutzerklärung: Name und Text werden gespeichert (siehe [Datenschutz](/de/comments#datenschutz)).
+- Die Datenbank migriert beim Start, sonst ist beim Update nichts zu tun.
+
 ### 0.6
 
 - Neu: Darkmode. prevju folgt dem Hell- oder Dunkelmodus des Geräts; im Admin lässt er sich auf Hell oder Dunkel festlegen (siehe [Einrichtung](/de/setup#hell-und-dunkel)). Entwürfe werden nie umgefärbt.
