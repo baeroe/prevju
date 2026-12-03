@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\SiteController as AdminSiteController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ProjectController;
@@ -35,6 +36,8 @@ Route::prefix('{locale}')->where(['locale' => 'en|de'])->group(function () {
         Route::get('/projects/{project}', [AdminProjectController::class, 'show'])->name('projects.show');
         Route::patch('/projects/{project}', [AdminProjectController::class, 'update']);
         Route::delete('/projects/{project}', [AdminProjectController::class, 'destroy']);
+        Route::patch('/comments/{comment}', [CommentController::class, 'update']);
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
         Route::get('/tokens', [TokenController::class, 'index'])->name('tokens.index');
         Route::post('/tokens', [TokenController::class, 'store']);
         Route::delete('/tokens/{token}', [TokenController::class, 'destroy']);
@@ -64,6 +67,8 @@ Route::get('/project/{slug}', [ProjectController::class, 'show'])->name('project
 // the view around a draft: /view = one site, /project/…/… = a site in its project with the switcher
 Route::get('/view/{slug}', [ReviewController::class, 'site'])->name('review.site');
 Route::get('/project/{slug}/{site}', [ReviewController::class, 'project'])->name('review.project');
+// own throttle prefix: a guest writing comments must not use up the unlock or login budget
+Route::post('/view/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:20,1,comment')->name('comments.store');
 // "sign in" from the view: auth sends guests to the login and keeps this URL as the intended one, then back to the view
 Route::get('/{view}/login', fn (Request $request) => redirect('/'.Str::beforeLast($request->path(), '/login')))
     ->where('view', 'view/[^/]+|project/[^/]+/[^/]+')

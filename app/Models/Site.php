@@ -19,7 +19,9 @@ use ZipArchive;
 
 class Site extends Model
 {
-    protected $fillable = ['name', 'slug', 'password', 'project_id'];
+    protected $fillable = ['name', 'slug', 'password', 'project_id', 'comments_enabled'];
+
+    protected $casts = ['comments_enabled' => 'boolean'];
 
     protected $hidden = ['password'];
 
@@ -45,11 +47,25 @@ class Site extends Model
         return $this->hasMany(Visit::class);
     }
 
-    /** Loads view_count and last_viewed_at in the list query instead of two queries per site. */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /** Loads view_count, last_viewed_at and open_comment_count in the list query instead of three queries per site. */
     public function scopeWithVisitStats(Builder $query): void
     {
         $query->withCount(['visits as view_count' => fn ($q) => $q->views()])
-            ->withMax(['visits as last_viewed_at' => fn ($q) => $q->views()], 'created_at');
+            ->withMax(['visits as last_viewed_at' => fn ($q) => $q->views()], 'created_at')
+            ->withCount(['comments as open_comment_count' => fn ($q) => $q->threads()->whereNull('resolved_at')]);
+    }
+
+    /** Open threads (first comments, not resolved): admin and API only, like the visit stats. */
+    public function openCommentCount(): int
+    {
+        return array_key_exists('open_comment_count', $this->attributes)
+            ? (int) $this->attributes['open_comment_count']
+            : $this->comments()->threads()->whereNull('resolved_at')->count();
     }
 
     /** How often clients opened the site and when last; admin and API only, never on client pages. */
@@ -72,6 +88,7 @@ class Site extends Model
             'password' => 'nullable|string|max:255',
             'clear_password' => 'boolean',
             'project_id' => 'sometimes|nullable|integer|exists:projects,id',
+            'comments_enabled' => 'sometimes|boolean',
         ];
     }
 
@@ -88,6 +105,9 @@ class Site extends Model
         }
         if (array_key_exists('project_id', $data)) {
             $this->project_id = $data['project_id'];
+        }
+        if (array_key_exists('comments_enabled', $data)) {
+            $this->comments_enabled = $data['comments_enabled'];
         }
 
         return $this;
@@ -144,16 +164,17 @@ class Site extends Model
             'review_url' => $this->reviewUrl(),
             'has_password' => filled($this->password),
             'project_id' => $this->project_id,
+            'comments_enabled' => (bool) $this->comments_enabled,
             'file_count' => $files->count(),
             'has_html' => $files->contains(fn ($f) => str_ends_with($f, '.html')),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];
     }
 
-    /** summary() plus visit stats and the signed preview URL: admin only, the URL skips the password. */
+    /** summary() plus visit stats, open comments and the signed preview URL: admin only, the URL skips the password. */
     public function adminCard(): array
     {
-        return [...$this->summary(), ...$this->visitStats(), 'preview_url' => $this->previewUrl()];
+        return [...$this->summary(), ...$this->visitStats(), 'open_comment_count' => $this->openCommentCount(), 'preview_url' => $this->previewUrl()];
     }
 
     /** Relative paths of all files on disk, e.g. "css/style.css". */

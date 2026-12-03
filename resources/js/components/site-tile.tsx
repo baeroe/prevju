@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ExternalLink, Eye, Lock, X } from 'lucide-react';
+import { ExternalLink, Eye, Lock, MessageSquare, X } from 'lucide-react';
 import { CopyLinkIcon } from '@/components/copy-link';
 import { CropFrame } from '@/components/crop-frame';
 import { ProjectMenu } from '@/components/project-menu';
@@ -11,7 +11,7 @@ import { useIsHidden } from '@/lib/delete-with-undo';
 import { fileCount, shortUrl, timeAgo } from '@/lib/format';
 import { SITE_DRAG_TYPE } from '@/lib/move-site';
 import type { ProjectOption, SiteCard } from '@/types';
-import { path, t } from '@/lib/i18n';
+import { path, t, tn } from '@/lib/i18n';
 
 type Props = {
     site: SiteCard;
@@ -24,6 +24,8 @@ type Props = {
 export function SiteTile({ site, projects, onRemove }: Props) {
     if (useIsHidden(`site:${site.id}`)) return null;
     const movable = !!projects?.length;
+    // with comments on, clients need the view: under the bare url they cannot comment
+    const clientUrl = site.comments_enabled ? site.review_url : site.url;
 
     return (
         <li
@@ -51,10 +53,10 @@ export function SiteTile({ site, projects, onRemove }: Props) {
                             {site.name}
                         </Link>
                     </h3>
-                    <p className="mt-0.5 truncate font-mono text-xs text-ink-muted">{shortUrl(site.url)}</p>
+                    <p className="mt-0.5 truncate font-mono text-xs text-ink-muted">{shortUrl(clientUrl)}</p>
                 </div>
                 <div className="-mt-1.5 -mr-2 flex shrink-0">
-                    <CopyLinkIcon url={site.url} />
+                    <CopyLinkIcon url={clientUrl} />
                     {onRemove && (
                         <Tooltip label={t('project.remove_site')}>
                             <Button variant="ghost" size="icon-sm" aria-label={t('project.remove_site_name', { name: site.name })} className="hover:text-danger" onClick={onRemove}>
@@ -64,7 +66,7 @@ export function SiteTile({ site, projects, onRemove }: Props) {
                     )}
                     <Tooltip label={t('common.open_new_tab')}>
                         <Button variant="ghost" size="icon-sm" asChild>
-                            <a href={site.url} target="_blank" rel="noreferrer" aria-label={t('common.open_name_new_tab', { name: site.name })}>
+                            <a href={clientUrl} target="_blank" rel="noreferrer" aria-label={t('common.open_name_new_tab', { name: site.name })}>
                                 <ExternalLink />
                             </a>
                         </Button>
@@ -89,6 +91,12 @@ export function SiteTile({ site, projects, onRemove }: Props) {
                     <Eye className="size-3" aria-hidden />
                     {lastOpened(site)}
                 </span>
+                {site.open_comment_count > 0 && (
+                    <span className="inline-flex items-center gap-1 text-ink">
+                        <MessageSquare className="size-3" aria-hidden />
+                        {tn('comments.open_count', site.open_comment_count)}
+                    </span>
+                )}
             </p>
         </li>
     );

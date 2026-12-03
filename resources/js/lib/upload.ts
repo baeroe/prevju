@@ -2,7 +2,7 @@ import { t } from '@/lib/i18n';
 
 export type UploadItem = { file: File; path: string };
 
-function xsrfToken(): string {
+export function xsrfToken(): string {
     const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
     return m ? decodeURIComponent(m[1]) : '';
 }

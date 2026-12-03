@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, PanelTop, Trash2 } from 'lucide-react';
+import { ArrowLeft, MessageSquare, PanelTop, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppLayout } from '@/components/app-layout';
 import { CropFrame } from '@/components/crop-frame';
@@ -14,7 +14,7 @@ import { VisitList } from '@/components/visit-list';
 import { deleteWithUndo, useIsHidden } from '@/lib/delete-with-undo';
 import { fileCount } from '@/lib/format';
 import type { ProjectOption, SiteDetail, Visit } from '@/types';
-import { path, t } from '@/lib/i18n';
+import { path, t, tn } from '@/lib/i18n';
 
 export default function SiteShow({ site, projects, visits, visit_days }: { site: SiteDetail; projects: ProjectOption[]; visits: Visit[]; visit_days: number }) {
     const empty = site.file_count === 0;
@@ -30,11 +30,20 @@ export default function SiteShow({ site, projects, visits, visit_days }: { site:
             </Link>
             <h1 className="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance break-words">{site.name}</h1>
 
-            <LinkBar url={site.url} locked={site.has_password} />
-            <a href={site.review_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
-                <PanelTop className="size-4" aria-hidden />
-                {t('site.open_review')}
-            </a>
+            {/* with comments on, clients need the view: under the bare url they cannot comment */}
+            <LinkBar url={site.comments_enabled ? site.review_url : site.url} locked={site.has_password} />
+            <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <a href={site.review_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-ink-muted hover:text-ink">
+                    <PanelTop className="size-4" aria-hidden />
+                    {t('site.open_review')}
+                </a>
+                {site.open_comment_count > 0 && (
+                    <a href={site.review_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline hover:underline-offset-4">
+                        <MessageSquare className="size-4" aria-hidden />
+                        {tn('comments.open_count', site.open_comment_count)}
+                    </a>
+                )}
+            </p>
 
             <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <section aria-label={t('site.preview_and_upload')} className="grid content-start gap-8 px-5">
@@ -51,6 +60,7 @@ export default function SiteShow({ site, projects, visits, visit_days }: { site:
                     <VisitList stats={site} visits={visits} days={visit_days} />
                     <NameForm endpoint={path(`/sites/${site.id}`)} id="site" name={site.name} />
                     <ProjectSelect site={site} projects={projects} />
+                    <CommentsSwitch site={site} />
                     <PasswordForm
                         endpoint={path(`/sites/${site.id}`)}
                         id="site"
@@ -154,6 +164,26 @@ function ProjectSelect({ site, projects }: { site: SiteDetail; projects: Project
                     </option>
                 ))}
             </select>
+        </section>
+    );
+}
+
+function CommentsSwitch({ site }: { site: SiteDetail }) {
+    return (
+        <section className="grid gap-3 border-t pt-8">
+            <label className="flex cursor-pointer items-center gap-3 font-medium">
+                <input
+                    type="checkbox"
+                    className="size-4 accent-ink"
+                    checked={site.comments_enabled}
+                    onChange={(e) => {
+                        const on = e.target.checked;
+                        router.patch(path(`/sites/${site.id}`), { comments_enabled: on }, { preserveScroll: true, onSuccess: () => toast(on ? t('site.comments_on') : t('site.comments_off')) });
+                    }}
+                />
+                {t('site.comments_enabled')}
+            </label>
+            <p className="text-sm text-ink-muted">{site.comments_enabled ? t('site.comments_on_hint') : t('site.comments_off_hint')}</p>
         </section>
     );
 }

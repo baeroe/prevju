@@ -50,6 +50,7 @@ Open `APP_URL`, log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. HTTPS via a revers
 
 - [Setup](https://prevju.dev/en/setup) and [Reverse proxy](https://prevju.dev/en/reverse-proxy)
 - [What works](https://prevju.dev/en/what-works): relative paths, Vite/CRA builds, SPA routing
+- [Comments](https://prevju.dev/en/comments): you, your agents and, if you allow it, your client comment next to the draft
 - [Visits](https://prevju.dev/en/visits): see when the client opened the link, without cookies or IPs
 - [REST API](https://prevju.dev/en/api) and [MCP](https://prevju.dev/en/mcp): upload drafts from scripts, Claude Code or Codex
 - [Upgrading](https://prevju.dev/en/upgrading)
