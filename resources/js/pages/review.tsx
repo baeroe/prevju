@@ -1,11 +1,13 @@
 import { Head } from '@inertiajs/react';
-import { ArrowLeft, Check, ChevronsUpDown, ExternalLink, FileCode2, MessageSquare, Settings } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Check, ChevronsUpDown, Crosshair, ExternalLink, FileCode2, MessageSquare, Settings } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { CommentPanel } from '@/components/comment-panel';
+import { DraftFrame, type DraftFrameHandle } from '@/components/draft-frame';
 import { LocaleSwitch } from '@/components/locale-switch';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
+import type { Anchor } from '@/lib/anchor';
 import { t } from '@/lib/i18n';
 import type { CommentThread } from '@/types';
 
@@ -27,8 +29,36 @@ export default function Review({ site, project, sites, admin_url, login_url, com
     // fixed on mount: an Inertia reload must not reload the draft
     const [src] = useState(site.url);
     // beside the draft from sm up; on a phone it would cover the draft, so it starts closed there
-    const [panel, setPanel] = useState(() => window.matchMedia('(min-width: 40rem)').matches);
+    const wide = () => window.matchMedia('(min-width: 40rem)').matches;
+    const [panel, setPanel] = useState(wide);
     const openCount = comments?.filter((c) => !c.resolved_at).length ?? 0;
+    const frame = useRef<DraftFrameHandle>(null);
+    const [page, setPage] = useState<string | null | undefined>(undefined);
+    const [marking, setMarking] = useState(false);
+    const [place, setPlace] = useState<Anchor | null>(null);
+    const [selected, setSelected] = useState<number | null>(null);
+    const [missing, setMissing] = useState<number[]>([]);
+    // a foreign page in the frame (another site, the admin, another host) can't be marked
+    useEffect(() => {
+        if (page === null) setMarking(false);
+    }, [page]);
+
+    const startMarking = () => {
+        setMarking(!marking);
+        // on a phone the panel covers the draft; it stays mounted, so a started text survives
+        if (!marking && !wide()) setPanel(false);
+    };
+    const marked = (anchor: Anchor) => {
+        setPlace(anchor);
+        setMarking(false);
+        setPanel(true);
+        requestAnimationFrame(() => document.getElementById('comment-form-new')?.focus());
+    };
+    const show = (thread: CommentThread) => {
+        setSelected(thread.id);
+        frame.current?.show(thread);
+        if (!wide()) setPanel(false);
+    };
 
     return (
         <div className="flex h-dvh flex-col">
@@ -54,6 +84,16 @@ export default function Review({ site, project, sites, admin_url, login_url, com
                         </a>
                     </Button>
                 </Tooltip>
+                {comments && site.has_html && (
+                    <Tooltip label={page === null ? t('review.mark_foreign') : t('review.mark')}>
+                        {/* a span keeps the tooltip working while the button is disabled */}
+                        <span>
+                            <Button variant={marking ? 'default' : 'ghost'} size="icon" aria-label={t('review.mark')} aria-pressed={marking} disabled={page === null} onClick={startMarking}>
+                                <Crosshair />
+                            </Button>
+                        </span>
+                    </Tooltip>
+                )}
                 {comments && (
                     <Tooltip label={t('comments.title')}>
                         <Button variant="ghost" size={openCount ? 'sm' : 'icon'} className="h-10" aria-label={t('comments.title')} aria-expanded={panel} onClick={() => setPanel(!panel)}>
@@ -81,12 +121,22 @@ export default function Review({ site, project, sites, admin_url, login_url, com
 
             <div className="relative flex min-h-0 flex-1">
             {site.has_html ? (
-                <iframe
+                <DraftFrame
+                    ref={frame}
                     src={src}
                     title={site.name}
-                    className="min-h-0 w-full flex-1 border-0 bg-white"
-                    // the draft follows the device like when opened directly, not prevju's theme
-                    style={{ colorScheme: 'light dark' }}
+                    siteUrl={site.url}
+                    threads={comments ?? []}
+                    selected={selected}
+                    marking={marking}
+                    onMarked={marked}
+                    onStopMarking={() => setMarking(false)}
+                    onSelect={(id) => {
+                        setSelected(id);
+                        setPanel(true);
+                    }}
+                    onPage={setPage}
+                    onMissing={setMissing}
                 />
             ) : (
                 <div className="grid flex-1 place-items-center content-center gap-2 text-sm text-ink-muted">
@@ -94,7 +144,22 @@ export default function Review({ site, project, sites, admin_url, login_url, com
                     {site.file_count ? t('site.no_html') : t('site.no_files')}
                 </div>
             )}
-            {comments && panel && <CommentPanel comments={comments} admin={!!admin_url} enabled={comments_enabled} url={comment_url} onClose={() => setPanel(false)} />}
+            {comments && (
+                <CommentPanel
+                    hidden={!panel}
+                    comments={comments}
+                    admin={!!admin_url}
+                    enabled={comments_enabled}
+                    url={comment_url}
+                    onClose={() => setPanel(false)}
+                    page={page ?? null}
+                    place={place}
+                    onClearPlace={() => setPlace(null)}
+                    selected={selected}
+                    missing={missing}
+                    onShow={show}
+                />
+            )}
             </div>
         </div>
     );

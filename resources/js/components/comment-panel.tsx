@@ -1,13 +1,15 @@
 import { router } from '@inertiajs/react';
-import { Check, RotateCcw, Trash2, X } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { Check, MapPin, RotateCcw, Trash2, X } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip } from '@/components/ui/tooltip';
+import type { Anchor } from '@/lib/anchor';
 import { deleteWithUndo, useIsHidden } from '@/lib/delete-with-undo';
 import { dateTime, timeAgo } from '@/lib/format';
 import { path, t } from '@/lib/i18n';
 import { xsrfToken } from '@/lib/upload';
+import { cn } from '@/lib/utils';
 import type { Comment, CommentThread } from '@/types';
 
 type Props = {
@@ -18,24 +20,41 @@ type Props = {
     enabled: boolean;
     url: string;
     onClose: () => void;
+    /** stays mounted while closed, so a started text survives marking on a phone */
+    hidden: boolean;
+    /** the draft's current page, stored with a new comment; null on a foreign page */
+    page: string | null;
+    /** the place marked for the next comment */
+    place: Anchor | null;
+    onClearPlace: () => void;
+    selected: number | null;
+    /** threads whose place can't be found on the current page */
+    missing: number[];
+    /** open the thread's page in the draft and scroll to its place */
+    onShow: (thread: CommentThread) => void;
 };
 
 const NAME_KEY = 'prevju.comment_name';
 
 /** Comments next to the draft: open threads first, resolved ones folded away. Text is only ever rendered as React text. */
-export function CommentPanel({ comments, admin, enabled, url, onClose }: Props) {
+export function CommentPanel({ comments, admin, enabled, url, onClose, hidden, page, place, onClearPlace, selected, missing, onShow }: Props) {
     // the guest's name lives in this browser only, prevju keeps no account for it
     const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
     const open = comments.filter((c) => !c.resolved_at);
     const resolved = comments.filter((c) => c.resolved_at);
-    const send = (body: string, parentId?: number) => {
+    const send = async (body: string, parentId?: number) => {
         if (!admin) localStorage.setItem(NAME_KEY, name.trim());
-        return post(url, { body, parent_id: parentId ?? null, author_name: admin ? null : name });
+        // page and place belong to the first comment only
+        const where = parentId ? {} : { page, anchor: place };
+        const failed = await post(url, { body, parent_id: parentId ?? null, author_name: admin ? null : name, ...where });
+        if (!failed && !parentId) onClearPlace();
+        return failed;
     };
-    const ctx = { admin, enabled, send, nameMissing: !admin && !name.trim() };
+    const ctx = { admin, enabled, send, nameMissing: !admin && !name.trim(), selected, missing, onShow };
 
     return (
         <aside
+            hidden={hidden}
             aria-label={t('comments.title')}
             className="absolute inset-x-0 top-12 bottom-0 z-10 flex flex-col border-t bg-sheet sm:static sm:w-80 sm:shrink-0 sm:border-t-0 sm:border-l lg:w-96"
         >
@@ -60,6 +79,18 @@ export function CommentPanel({ comments, admin, enabled, url, onClose }: Props) 
                             onChange={(e) => setName(e.target.value)}
                         />
                     )}
+                    {place && (
+                        <p className="flex items-center gap-2 border px-2 py-1 text-sm">
+                            <MapPin className="size-4 shrink-0 text-ink-muted" aria-hidden />
+                            <span className="sr-only">{t('comments.marked_place')}</span>
+                            <PlaceLabel anchor={place} />
+                            <Tooltip label={t('comments.place_remove')}>
+                                <Button variant="ghost" size="icon-sm" className="-my-1 -mr-2 ml-auto" aria-label={t('comments.place_remove')} onClick={onClearPlace}>
+                                    <X />
+                                </Button>
+                            </Tooltip>
+                        </p>
+                    )}
                     <CommentForm ctx={ctx} placeholder={t('comments.new')} hint={admin ? t('comments.hint_internal') : t('comments.hint_guest')} />
                 </div>
 
@@ -82,9 +113,28 @@ export function CommentPanel({ comments, admin, enabled, url, onClose }: Props) 
     );
 }
 
-type Ctx = { admin: boolean; enabled: boolean; nameMissing: boolean; send: (body: string, parentId?: number) => Promise<string | null> };
+type Ctx = {
+    admin: boolean;
+    enabled: boolean;
+    nameMissing: boolean;
+    send: (body: string, parentId?: number) => Promise<string | null>;
+    selected: number | null;
+    missing: number[];
+    onShow: (thread: CommentThread) => void;
+};
+
+/** The element's text, or its tag when it has none (an image): foreign text, rendered as text only. */
+function PlaceLabel({ anchor }: { anchor: Anchor }) {
+    return anchor.text ? <span className="min-w-0 truncate">{anchor.text}</span> : <span className="min-w-0 truncate font-mono text-xs">{anchor.html}</span>;
+}
 
 function Thread({ thread, ctx }: { thread: CommentThread; ctx: Ctx }) {
+    const article = useRef<HTMLElement>(null);
+    const selected = ctx.selected === thread.id;
+    // a click on a pin selects the thread; bring it into the panel's view
+    useEffect(() => {
+        if (selected) article.current?.scrollIntoView({ block: 'nearest' });
+    }, [selected]);
     if (useIsHidden(`comment:${thread.id}`)) return null;
     const forClients = thread.author === 'guest';
     const resolved = !!thread.resolved_at;
@@ -92,7 +142,14 @@ function Thread({ thread, ctx }: { thread: CommentThread; ctx: Ctx }) {
     const visibility = forClients ? (ctx.enabled ? t('comments.for_clients') : t('comments.for_clients_hidden')) : t('comments.internal');
 
     return (
-        <article className="grid gap-3 border-t pt-4" aria-label={`#${thread.id}`}>
+        <article
+            ref={article}
+            className={cn('-mx-4 grid gap-3 border-t px-4 pt-4', selected && 'bg-paper pb-4')}
+            aria-label={`#${thread.id}`}
+            aria-current={selected || undefined}
+            // the mouse way; the place button below is the keyboard way
+            onClick={(e) => (e.target as HTMLElement).closest('button, a, textarea, input, form') || ctx.onShow(thread)}
+        >
             {ctx.admin && (
                 <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-ink-muted">{visibility}</p>
@@ -112,6 +169,20 @@ function Thread({ thread, ctx }: { thread: CommentThread; ctx: Ctx }) {
                 </div>
             )}
             <CommentBody comment={thread} />
+            {thread.anchor && (
+                <div className="grid gap-1">
+                    <button
+                        type="button"
+                        className="flex min-w-0 cursor-pointer items-center gap-2 text-left text-sm text-ink-muted hover:text-ink"
+                        aria-label={t('comments.show_place', { id: thread.id })}
+                        onClick={() => ctx.onShow(thread)}
+                    >
+                        <MapPin className="size-4 shrink-0" aria-hidden />
+                        <PlaceLabel anchor={thread.anchor} />
+                    </button>
+                    {ctx.missing.includes(thread.id) && <p className="text-xs text-ink-muted">{t('comments.place_missing')}</p>}
+                </div>
+            )}
             {thread.replies.length > 0 && (
                 <ul className="grid gap-3 border-l pl-3">
                     {thread.replies.map((r) => (
@@ -195,6 +266,7 @@ function CommentForm({ ctx, parentId, placeholder, hint }: { ctx: Ctx; parentId?
             }}
         >
             <textarea
+                id={id}
                 aria-label={placeholder}
                 aria-describedby={hint || error ? `${id}-hint` : undefined}
                 placeholder={placeholder}

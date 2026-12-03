@@ -30,7 +30,7 @@ class DocsTest extends TestCase
         $verdicts = fn (string $file) => preg_match_all('/^\|[^|]+\|\s*(✅|❌|⚠️)\s*\|/mu', File::get(base_path($file)), $m) ? $m[1] : [];
 
         $en = $verdicts('docs/en/what-works.md');
-        $this->assertCount(10, $en);
+        $this->assertCount(11, $en);
         $this->assertSame($en, $verdicts('docs/de/what-works.md'));
     }
 }

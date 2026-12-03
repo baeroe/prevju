@@ -1,3 +1,5 @@
+import type { Anchor } from '@/lib/anchor';
+
 export type SiteCard = {
     id: number;
     name: string;
@@ -58,5 +60,5 @@ export type Comment = {
     created_at: string;
 };
 
-/** A first comment with its replies. */
-export type CommentThread = Comment & { resolved_at: string | null; replies: Comment[] };
+/** A first comment with its replies. page: the draft's page it was written on ("./…"), anchor: the marked element; both foreign text. */
+export type CommentThread = Comment & { resolved_at: string | null; replies: Comment[]; page: string | null; anchor: Anchor | null };
