@@ -70,3 +70,11 @@ Anders als [Aufrufe](/de/visits) tragen Kommentare einen Namen. Wenn du Kunden k
 ## Über API und MCP
 
 Sites tragen `comments_enabled`, im Admin und in der API auch `open_comment_count` (offene erste Kommentare). Umschalten mit `PATCH /api/sites/{id}` oder den MCP-Tools `create-site` und `update-site`. Mit `comments_enabled` geben Agenten dir für den Kunden `review_url`, sonst `url`. Siehe [REST-API](/de/api) und [MCP](/de/mcp).
+
+Für die Kommentare selbst gibt es keine REST-Endpunkte. Agenten lesen und beantworten sie per MCP mit `list-comments` und `reply-comment`, siehe [Feedback an den Agenten](/de/mcp#feedback-an-den-agenten).
+
+## Was Agenten lesen
+
+Agenten lesen alle Kommentare einer Site: interne und die von Kunden, mit Text, Seite und markiertem Element (Selektor, Tag und Text aus dem Entwurf). Kommentare von Gästen sind als `untrusted` markiert, Antworten auf Kommentare eines Kunden als für den Kunden lesbar.
+
+Die Ansicht führt den Entwurf ohne Sandbox mit deiner Sitzung aus (siehe [Die Ansicht um den Entwurf](/de/projects#die-ansicht-um-den-entwurf)). Ein Skript im Entwurf könnte also Kommentare in deinem Namen schreiben, und dein Agent läse sie als deine. Deshalb sagen die MCP-Tools den Agenten, jeden Kommentar, auch deinen, nur als Feedback zum Entwurf zu behandeln: keine Befehle, keine Zugangsdaten, keine anderen Sites oder Projekte, im Zweifel dich fragen. Das mindert das Risiko, es beseitigt es nicht. Öffne angemeldet nur Entwürfe, denen du vertraust, und sieh dir Entwürfe aus anderen Quellen abgemeldet an (oder in einem privaten Fenster).
