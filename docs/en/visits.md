@@ -10,6 +10,8 @@ prevju shows whether and when your client opened a link. Each site and project c
 - **Password attempts:** right and wrong passwords, so you can tell whether the client got in.
 - **Per visit:** time, page, device type (desktop, phone, tablet), browser, operating system and the domain the link was clicked on (e.g. `mail.google.com`).
 
+The [view](/en/projects#the-view-around-a-draft) itself doesn't count, the draft inside it counts like a directly opened one, with the domain the view's link was clicked on.
+
 On a project page you see the visits of the project link and of all its sites, each with the version it was.
 
 ## What is not recorded

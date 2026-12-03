@@ -22,3 +22,5 @@ Several drafts for the same client? Put them into a [project](/en/projects): one
 ## Preview in the admin
 
 Each site card shows a live preview of the draft. Previews run sandboxed, scripts in a draft can't reach the admin.
+
+That holds for the previews only. In the [view](/en/projects#the-view-around-a-draft) and when you open a draft directly, its scripts run on prevju's domain, and while you are logged in they could act with your admin session. Upload only drafts you trust.

@@ -26,7 +26,20 @@ Every move shows a message with **Undo**. Click a project on the left to see onl
 
 ![The client's project page: all drafts as cards, newest first](/screenshots/en/client.png)
 
-The project link (`/project/<slug>`) shows a card with a live preview for each site, sorted by last change. A click opens the site. Sites without an HTML file (e.g. a new version before its upload) don't show up yet.
+The project link (`/project/<slug>`) shows a card with a live preview for each site, sorted by last change. A click opens the site in prevju's view. Sites without an HTML file (e.g. a new version before its upload) don't show up yet.
+
+## The view around a draft
+
+![A draft in prevju's view: a bar on top with the project, the switch to the other drafts, the link without frame and the language](/screenshots/en/review.png)
+
+The view shows a draft full size with a slim bar on top. It has two addresses:
+
+- **`/project/<project>/<site>`:** the site inside its project. The client page's cards lead here. The bar links back to the project page, and the site's name opens a menu with the other drafts of the project, newest first. The project's password applies first, then the site's own one.
+- **`/view/<site>`:** one site on its own (`review_url` in the API and over MCP). Whoever has only this link doesn't see the other drafts. Logged in to the admin, you get the switch here too.
+
+**Open without frame** opens the bare draft (`/s/<slug>/`) in a new tab, the links you sent so far keep working as before. Logged in, a button leads to the site in the admin; logged out, **Sign in** leads back into the view after logging in. On the admin page of a site, **Open view** opens its view.
+
+After a password the client lands back where they were asked for it, in the view or on a subpage of the draft. After a new upload with `replace`, a normal reload of the view shows the new draft.
 
 The project page and the password pages follow the light or dark mode of the client's device (your own choice from the admin applies in your browser, see [Setup](/en/setup#light-and-dark)). The drafts themselves stay exactly as uploaded.
 

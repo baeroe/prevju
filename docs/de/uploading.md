@@ -22,3 +22,5 @@ Mehrere Entwürfe für denselben Kunden? Leg sie in ein [Projekt](/de/projects):
 ## Vorschau im Admin
 
 Jede Site-Karte zeigt eine Live-Vorschau des Entwurfs. Die Vorschau läuft in einer Sandbox, Skripte im Entwurf kommen nicht an den Admin.
+
+Das gilt nur für die Vorschauen. In der [Ansicht](/de/projects#die-ansicht-um-den-entwurf) und wenn du einen Entwurf direkt öffnest, laufen seine Skripte auf der Domain von prevju und könnten, solange du eingeloggt bist, mit deiner Admin-Session arbeiten. Lade nur Entwürfe hoch, denen du vertraust.

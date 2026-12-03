@@ -42,6 +42,7 @@ Eine Site sieht so aus:
     "id": 3,
     "name": "Relaunch v2",
     "url": "https://preview.example.com/s/k3j9x0aq1b/",
+    "review_url": "https://preview.example.com/view/k3j9x0aq1b",
     "has_password": true,
     "project_id": 1,
     "file_count": 14,
@@ -52,6 +53,8 @@ Eine Site sieht so aus:
   }
 }
 ```
+
+`url` ist der nackte Entwurf, `review_url` die [Ansicht](/de/projects#die-ansicht-um-den-entwurf) von prevju darum. Beide führen nur zu dieser einen Site.
 
 ## Hochladen
 
