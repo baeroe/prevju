@@ -13,6 +13,7 @@ Every site is served under `<APP_URL>/s/<slug>/`, not at the domain root. That d
 | Reload / deep link into an SPA route | ✅ | Unknown paths without a file extension serve the site's `index.html` |
 | Server code (PHP, Node, APIs) | ❌ | Files only |
 | Links with `target="_top"`, frame busting (`top.location = …`) | ⚠️ | Work, but leave prevju's view for the bare draft |
+| Marking places for comments: disabled buttons, content of embedded iframes (maps, videos) | ⚠️ | Can't be marked on their own: mark the element around them or comment generally, see [Comments](/en/comments#limits) |
 | Dark mode in the draft (`prefers-color-scheme`) | ✅ | Follows the visitor's device. The previews in the admin show the light version in Firefox and Safari, in Chrome the admin's mode |
 
 **Vite, hash routing** (simplest, works for any slug):
