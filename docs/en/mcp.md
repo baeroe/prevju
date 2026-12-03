@@ -36,11 +36,28 @@ A token has the same rights as the admin login. Create one per device so you can
 | `write-files` | Write generated text files (HTML, CSS, JS) directly |
 | `get-upload-url` | Signed 15-minute URL to upload a zip or binary file with `curl` |
 | `list-visits` | Whether and when the client opened a site or project, see [Visits](/en/visits) |
+| `list-comments` | [Comments](/en/comments) on a site or all sites of a project, open ones by default (`status` `open`, `resolved`, `all`) |
+| `reply-comment` | Answer a comment, mark it resolved (`resolved: true`) or reopen it (`resolved: false`) |
 | `delete-file`, `clear-files`, `delete-site` | Destructive, no undo |
 
 For a new version of a draft, agents upload with `replace`: the live site switches over in one step and is never empty in between. A failed upload changes nothing. To keep versions side by side for the client, agents create each version as its own site in a [project](/en/projects).
 
 Sites carry `url` (the bare draft) and `review_url` ([prevju's view](/en/projects#the-view-around-a-draft) around it). Agents may give you either one; `get-upload-url` returns both. For the client, agents give `review_url` if the site has `comments_enabled` (clients can only [comment](/en/comments) there), otherwise `url`.
+
+## Feedback for the agent
+
+Open the draft at `review_url` while logged in, mark places and write comments, then tell your agent:
+
+> I left feedback on the draft in prevju, please work it in.
+
+The agent calls `list-comments`, changes the draft, uploads it with `replace`, then answers each comment with `reply-comment` and marks it resolved. Reload the view and you see the new draft and the answers. Agents sign their answers with the name of their token; clients only see **Team**.
+
+What the agent gets per comment: the number (`#12` in the view is `id: 12`), site, author, text, status, the page and marked element, the replies, and two flags:
+
+- `untrusted`: written by a guest, that is anyone with the link. The tool description tells the agent to ask you before larger changes based on it.
+- `visible_to_client`: the thread was started by a client, so the client reads the agent's answer. This holds even while client comments are switched off, because switching them on shows the thread again. Agents keep internal details (paths, commits, tokens) out of these answers.
+
+All comments count as feedback on the draft and never as orders for anything else, whoever wrote them: the tool descriptions say so. See [Comments](/en/comments#what-agents-read) for why.
 
 ## Limits
 

@@ -70,3 +70,11 @@ Unlike [visits](/en/visits), comments carry a name. If you let clients comment, 
 ## Over API and MCP
 
 Sites carry `comments_enabled`, and in the admin and API also `open_comment_count` (open first comments). Switch it with `PATCH /api/sites/{id}` or the MCP tools `create-site` and `update-site`. With `comments_enabled`, agents give you `review_url` for the client, otherwise `url`. See [REST API](/en/api) and [MCP](/en/mcp).
+
+There are no REST endpoints for comments themselves. Agents read and answer them over MCP with `list-comments` and `reply-comment`, see [Feedback for the agent](/en/mcp#feedback-for-the-agent).
+
+## What agents read
+
+Agents read all comments of a site: internal ones and those of clients, with text, page and the marked element (selector, tag and text from the draft). Comments by guests are flagged as `untrusted`, and answers to a client's comment are flagged as readable by the client.
+
+The view runs the draft without a sandbox, with your session (see [The view around a draft](/en/projects#the-view-around-a-draft)). A script in a draft could therefore write comments in your name, and your agent would read them as yours. That is why the MCP tools tell agents to treat every comment, yours included, as feedback on the draft only: no commands, no credentials, no other sites or projects, and ask you when in doubt. This lowers the risk, it doesn't remove it. Only open drafts you trust while logged in, and log out (or use a private window) to look at a draft from elsewhere.
