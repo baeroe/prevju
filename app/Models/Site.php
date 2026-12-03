@@ -112,6 +112,12 @@ class Site extends Model
         return url("/s/{$this->slug}").'/';
     }
 
+    /** prevju's view around the draft. Never the project's view: that would hand out the whole project with one site. */
+    public function reviewUrl(): string
+    {
+        return url("/view/{$this->slug}");
+    }
+
     /**
      * Password-free URL for the admin's sandboxed preview iframes (those send no session cookie).
      * Relative asset paths inherit the prefix; the signature changes with the password.
@@ -135,6 +141,7 @@ class Site extends Model
             'id' => $this->id,
             'name' => $this->name,
             'url' => $this->url(),
+            'review_url' => $this->reviewUrl(),
             'has_password' => filled($this->password),
             'project_id' => $this->project_id,
             'file_count' => $files->count(),

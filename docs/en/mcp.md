@@ -40,6 +40,8 @@ A token has the same rights as the admin login. Create one per device so you can
 
 For a new version of a draft, agents upload with `replace`: the live site switches over in one step and is never empty in between. A failed upload changes nothing. To keep versions side by side for the client, agents create each version as its own site in a [project](/en/projects).
 
+Sites carry `url` (the bare draft) and `review_url` ([prevju's view](/en/projects#the-view-around-a-draft) around it). Agents may give you either one; `get-upload-url` returns both.
+
 ## Limits
 
 - Zips and other binary files are uploaded with `curl` to a signed URL, so they need a client with a shell (Claude Code, Codex).

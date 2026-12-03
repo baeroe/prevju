@@ -33,6 +33,8 @@ class ProjectController extends Controller
             'sites' => $project->sites
                 ->map(fn (Site $site) => [
                     ...$site->summary(),
+                    // the card opens the view with the switcher; review_url (/view/…) would hide the other sites
+                    'view_url' => url("/project/{$project->slug}/{$site->slug}"),
                     // the signed preview URL skips the site password: only for sites this viewer may open anyway
                     'preview_url' => $site->setRelation('project', $project)->isOpenFor($request) ? $site->previewUrl() : null,
                 ])
@@ -55,6 +57,7 @@ class ProjectController extends Controller
         $request->session()->put("project.{$project->id}", true);
         VisitRecorder::record($request, Visit::UNLOCK, project: $project);
 
-        return redirect()->away($project->url());
+        // back to the page that asked for the password (the view, a subpage). Only the Referer: the session's last URL may be any asset
+        return redirect()->away($this->withinApp($request->headers->get('referer'), $project->url()));
     }
 }

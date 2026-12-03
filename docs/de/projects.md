@@ -26,7 +26,20 @@ Jedes Verschieben zeigt eine Meldung mit **Rückgängig**. Ein Klick auf ein Pro
 
 ![Die Projektseite für den Kunden: alle Entwürfe als Karten, neueste zuerst](/screenshots/de/client.png)
 
-Der Projekt-Link (`/project/<slug>`) zeigt für jede Site eine Card mit Live-Vorschau, sortiert nach letzter Änderung. Ein Klick öffnet die Site. Sites ohne HTML-Datei (etwa eine neue Version vor dem Upload) erscheinen dort noch nicht.
+Der Projekt-Link (`/project/<slug>`) zeigt für jede Site eine Card mit Live-Vorschau, sortiert nach letzter Änderung. Ein Klick öffnet die Site in der Ansicht von prevju. Sites ohne HTML-Datei (etwa eine neue Version vor dem Upload) erscheinen dort noch nicht.
+
+## Die Ansicht um den Entwurf
+
+![Ein Entwurf in der Ansicht von prevju: oben eine Leiste mit Projekt, Umschalter zu den anderen Entwürfen, Link ohne Rahmen und Sprache](/screenshots/de/review.png)
+
+Die Ansicht zeigt einen Entwurf in voller Größe mit einer schmalen Leiste darüber. Sie hat zwei Adressen:
+
+- **`/project/<projekt>/<site>`:** die Site in ihrem Projekt. Dahin führen die Cards der Kundenseite. Die Leiste verlinkt zurück auf die Projektseite, der Name der Site öffnet ein Menü mit den anderen Entwürfen des Projekts, neueste zuerst. Erst gilt das Passwort des Projekts, dann das eigene der Site.
+- **`/view/<site>`:** eine Site für sich (`review_url` in der API und über MCP). Wer nur diesen Link hat, sieht die anderen Entwürfe nicht. Bist du im Admin eingeloggt, bekommst du den Umschalter auch hier.
+
+**Ohne Rahmen öffnen** öffnet den nackten Entwurf (`/s/<slug>/`) in einem neuen Tab, bisher verschickte Links funktionieren wie vorher. Eingeloggt führt ein Button zur Site im Admin, ausgeloggt führt **Anmelden** nach dem Login zurück in die Ansicht. Auf der Admin-Seite einer Site öffnet **Ansicht öffnen** ihre Ansicht.
+
+Nach einem Passwort landet der Kunde wieder dort, wo danach gefragt wurde, in der Ansicht oder auf einer Unterseite des Entwurfs. Nach einem neuen Upload mit `replace` zeigt ein normales Neuladen der Ansicht den neuen Entwurf.
 
 Projektseite und Passwortseiten folgen dem Hell- oder Dunkelmodus des Geräts (deine eigene Wahl aus dem Admin gilt in deinem Browser, siehe [Einrichtung](/de/setup#hell-und-dunkel)). Die Entwürfe selbst bleiben, wie sie hochgeladen wurden.
 

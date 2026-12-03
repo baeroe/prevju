@@ -21,6 +21,7 @@ class DesignTokensTest extends TestCase
     /** [file relative to resources/, text on the line, reason] */
     private const EXCEPTIONS = [
         ['js/components/site-preview.tsx', 'bg-white', 'the draft shows as in a browser, light in both modes'],
+        ['js/pages/review.tsx', 'bg-white', 'the draft in the view has the browser default background, like when opened directly'],
         ['views/app.blade.php', 'name="theme-color"', 'meta tags cannot read CSS variables'],
     ];
 

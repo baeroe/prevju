@@ -61,7 +61,12 @@ class SiteController extends Controller
         }
         $mime = MimeTypes::getDefault()->getMimeTypes($ext)[0] ?? 'application/octet-stream';
 
-        return response()->file($file, ['Content-Type' => $mime]);
+        // revalidate every time: after a replace a plain reload must show the new draft; unchanged files come back as 304
+        $response = response()->file($file, ['Content-Type' => $mime])->setAutoEtag();
+        $response->headers->set('Cache-Control', 'no-cache, private');
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     public function unlock(Request $request, string $slug)
@@ -77,7 +82,8 @@ class SiteController extends Controller
         $request->session()->put("site.{$site->id}", true);
         VisitRecorder::record($request, Visit::UNLOCK, site: $site);
 
-        return redirect()->away($site->url());
+        // back to the page that asked for the password (the view, a subpage). Only the Referer: the session's last URL may be any asset
+        return redirect()->away($this->withinApp($request->headers->get('referer'), $site->url()));
     }
 
     /** index.html, else the only/first .html in the folder. */

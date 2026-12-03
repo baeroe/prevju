@@ -4,6 +4,8 @@ prevju spricht einfaches HTTP auf Port `7738`. HTTPS kommt von einem Reverse-Pro
 
 prevju vertraut `X-Forwarded-Proto` von Proxies in privaten Netzen (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, localhost). Proxies auf demselben Docker-Host oder im selben Netz sind damit abgedeckt. Erreicht dein Proxy prevju über eine öffentliche IP, entstehen Links und Assets als `http://`, und Browser blockieren sie als Mixed Content.
 
+Die Ansicht von prevju zeigt Entwürfe in einem Frame auf derselben Domain. Dein Proxy darf deshalb kein `X-Frame-Options: DENY` oder `Content-Security-Policy: frame-ancestors 'none'` senden, `SAMEORIGIN` passt.
+
 ## Caddy
 
 ```txt

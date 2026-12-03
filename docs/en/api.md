@@ -42,6 +42,7 @@ A site looks like this:
     "id": 3,
     "name": "Relaunch v2",
     "url": "https://preview.example.com/s/k3j9x0aq1b/",
+    "review_url": "https://preview.example.com/view/k3j9x0aq1b",
     "has_password": true,
     "project_id": 1,
     "file_count": 14,
@@ -52,6 +53,8 @@ A site looks like this:
   }
 }
 ```
+
+`url` is the bare draft, `review_url` prevju's [view](/en/projects#the-view-around-a-draft) around it. Both lead to this one site only.
 
 ## Uploading
 

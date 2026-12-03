@@ -87,8 +87,27 @@ class VisitRecorder
         return ['device' => $device, 'browser' => $browser, 'os' => $os];
     }
 
-    /** Host of the page the link was clicked on, e.g. mail.google.com; own pages don't count. */
+    /**
+     * The review view itself is no visit, the draft in its iframe is, but only the view sees where the link
+     * was clicked. It keeps the host here for the next recorded visit.
+     */
+    public static function rememberReferrer(Request $request): void
+    {
+        if ($host = self::externalHost($request)) {
+            $request->session()->put('visit.referrer', $host);
+        }
+    }
+
+    /** Host of the page the link was clicked on, e.g. mail.google.com, else one remembered by the review view. */
     private static function referrer(Request $request): ?string
+    {
+        $remembered = $request->hasSession() ? $request->session()->pull('visit.referrer') : null;
+
+        return self::externalHost($request) ?? $remembered;
+    }
+
+    /** Own pages don't count. */
+    private static function externalHost(Request $request): ?string
     {
         $host = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
 

@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, PanelTop, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppLayout } from '@/components/app-layout';
 import { CropFrame } from '@/components/crop-frame';
@@ -31,6 +31,10 @@ export default function SiteShow({ site, projects, visits, visit_days }: { site:
             <h1 className="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance break-words">{site.name}</h1>
 
             <LinkBar url={site.url} locked={site.has_password} />
+            <a href={site.review_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
+                <PanelTop className="size-4" aria-hidden />
+                {t('site.open_review')}
+            </a>
 
             <div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <section aria-label={t('site.preview_and_upload')} className="grid content-start gap-8 px-5">

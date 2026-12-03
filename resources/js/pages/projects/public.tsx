@@ -24,7 +24,7 @@ export default function ProjectPublic({ project, sites }: { project: { name: str
                 <ul className="mt-12 grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-12 gap-y-14 px-5">
                     {sites.map((site) => (
                         <li key={site.id} className="group min-w-0">
-                            <a href={site.url} className="block">
+                            <a href={site.view_url} className="block">
                                 <CropFrame>{site.preview_url ? <SitePreview site={{ ...site, preview_url: site.preview_url }} /> : <Locked />}</CropFrame>
                                 <h2 className="mt-8 truncate font-medium group-hover:underline group-hover:underline-offset-4">{site.name}</h2>
                             </a>

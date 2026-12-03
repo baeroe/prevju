@@ -40,6 +40,8 @@ Ein Token hat dieselben Rechte wie der Admin-Login. Leg pro Gerät eins an, dann
 
 Für eine neue Version eines Entwurfs laden Agenten mit `replace` hoch: Die Live-Site wechselt in einem Schritt und ist zwischendurch nie leer. Ein fehlgeschlagener Upload ändert nichts. Sollen Versionen für den Kunden nebeneinander stehen, legen Agenten jede Version als eigene Site in einem [Projekt](/de/projects) an.
 
+Sites tragen `url` (der nackte Entwurf) und `review_url` (die [Ansicht](/de/projects#die-ansicht-um-den-entwurf) von prevju darum). Agenten können dir beides geben, `get-upload-url` liefert beide.
+
 ## Grenzen
 
 - ZIPs und andere Binärdateien gehen per `curl` an eine signierte URL, dafür braucht der Client eine Shell (Claude Code, Codex).
