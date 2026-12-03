@@ -156,6 +156,16 @@ class McpTest extends TestCase
         $this->assertNull($this->site->fresh()->password);
     }
 
+    public function test_create_and_update_site_switch_client_comments(): void
+    {
+        PrevjuServer::tool(Tools\CreateSite::class, ['name' => 'Mit Kommentaren', 'comments_enabled' => true])->assertOk()->assertSee('"comments_enabled":true');
+        $this->assertTrue(Site::where('name', 'Mit Kommentaren')->value('comments_enabled'));
+
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'comments_enabled' => true])->assertOk()->assertSee('"comments_enabled":true');
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'name' => 'x'])->assertOk()->assertSee('"comments_enabled":true');
+        PrevjuServer::tool(Tools\UpdateSite::class, ['site_id' => $this->site->id, 'comments_enabled' => false])->assertOk()->assertSee('"comments_enabled":false');
+    }
+
     // --- write-files ---
 
     public function test_write_files_adds_and_overwrites(): void

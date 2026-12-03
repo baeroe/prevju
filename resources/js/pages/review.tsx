@@ -1,11 +1,13 @@
 import { Head } from '@inertiajs/react';
-import { ArrowLeft, Check, ChevronsUpDown, ExternalLink, FileCode2, Settings } from 'lucide-react';
+import { ArrowLeft, Check, ChevronsUpDown, ExternalLink, FileCode2, MessageSquare, Settings } from 'lucide-react';
 import { useState } from 'react';
+import { CommentPanel } from '@/components/comment-panel';
 import { LocaleSwitch } from '@/components/locale-switch';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
 import { t } from '@/lib/i18n';
+import type { CommentThread } from '@/types';
 
 type Props = {
     site: { name: string; url: string; has_html: boolean; file_count: number };
@@ -14,12 +16,19 @@ type Props = {
     sites: { name: string; url: string; current: boolean }[] | null;
     admin_url: string | null;
     login_url: string | null;
+    /** null: no panel (a guest on a site without client comments) */
+    comments: CommentThread[] | null;
+    comments_enabled: boolean;
+    comment_url: string;
 };
 
 /** The view around a draft: a bar on top, the draft below in an iframe on the same origin, without sandbox. */
-export default function Review({ site, project, sites, admin_url, login_url }: Props) {
+export default function Review({ site, project, sites, admin_url, login_url, comments, comments_enabled, comment_url }: Props) {
     // fixed on mount: an Inertia reload must not reload the draft
     const [src] = useState(site.url);
+    // beside the draft from sm up; on a phone it would cover the draft, so it starts closed there
+    const [panel, setPanel] = useState(() => window.matchMedia('(min-width: 40rem)').matches);
+    const openCount = comments?.filter((c) => !c.resolved_at).length ?? 0;
 
     return (
         <div className="flex h-dvh flex-col">
@@ -45,6 +54,14 @@ export default function Review({ site, project, sites, admin_url, login_url }: P
                         </a>
                     </Button>
                 </Tooltip>
+                {comments && (
+                    <Tooltip label={t('comments.title')}>
+                        <Button variant="ghost" size={openCount ? 'sm' : 'icon'} className="h-10" aria-label={t('comments.title')} aria-expanded={panel} onClick={() => setPanel(!panel)}>
+                            <MessageSquare />
+                            {openCount > 0 && <span className="font-mono text-xs">{openCount}</span>}
+                        </Button>
+                    </Tooltip>
+                )}
                 <LocaleSwitch />
                 {admin_url && (
                     <Tooltip label={t('review.manage')}>
@@ -62,6 +79,7 @@ export default function Review({ site, project, sites, admin_url, login_url }: P
                 )}
             </header>
 
+            <div className="relative flex min-h-0 flex-1">
             {site.has_html ? (
                 <iframe
                     src={src}
@@ -76,6 +94,8 @@ export default function Review({ site, project, sites, admin_url, login_url }: P
                     {site.file_count ? t('site.no_html') : t('site.no_files')}
                 </div>
             )}
+            {comments && panel && <CommentPanel comments={comments} admin={!!admin_url} enabled={comments_enabled} url={comment_url} onClose={() => setPanel(false)} />}
+            </div>
         </div>
     );
 }

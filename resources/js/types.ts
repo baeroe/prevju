@@ -7,6 +7,10 @@ export type SiteCard = {
     preview_url: string;
     has_password: boolean;
     project_id: number | null;
+    /** clients may comment in the view; then review_url is the link for clients */
+    comments_enabled: boolean;
+    /** open threads, admin only */
+    open_comment_count: number;
     file_count: number;
     has_html: boolean;
     updated_at: string;
@@ -43,4 +47,16 @@ export type ProjectCard = {
 export type ProjectOption = { id: number; name: string };
 
 /** A site on the client's project page; no preview where the viewer still needs the site's own password. */
-export type PublicSite = Omit<SiteCard, 'preview_url' | keyof VisitStats> & { preview_url: string | null; view_url: string };
+export type PublicSite = Omit<SiteCard, 'preview_url' | 'open_comment_count' | keyof VisitStats> & { preview_url: string | null; view_url: string };
+
+/** A comment in the view. Guests get author 'team' for admin and agent, without a name. */
+export type Comment = {
+    id: number;
+    author: 'admin' | 'agent' | 'guest' | 'team';
+    author_name: string | null;
+    body: string;
+    created_at: string;
+};
+
+/** A first comment with its replies. */
+export type CommentThread = Comment & { resolved_at: string | null; replies: Comment[] };

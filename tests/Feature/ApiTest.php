@@ -49,12 +49,15 @@ class ApiTest extends TestCase
             ->assertJsonPath('data.has_password', true)
             ->assertJsonPath('data.project_id', $project->id)
             ->assertJsonPath('data.view_count', 0)
+            ->assertJsonPath('data.comments_enabled', false)
+            ->assertJsonPath('data.open_comment_count', 0)
             ->assertJsonMissingPath('data.password')
             ->json('data.id');
         $this->assertTrue(Hash::check('geheim', Site::find($id)->password));
 
-        $this->patchJson("/api/sites/{$id}", ['name' => 'Home', 'clear_password' => true, 'project_id' => null], $this->auth)
+        $this->patchJson("/api/sites/{$id}", ['name' => 'Home', 'clear_password' => true, 'project_id' => null, 'comments_enabled' => true], $this->auth)
             ->assertOk()
+            ->assertJsonPath('data.comments_enabled', true)
             ->assertJsonPath('data.name', 'Home')
             ->assertJsonPath('data.has_password', false)
             ->assertJsonPath('data.project_id', null);

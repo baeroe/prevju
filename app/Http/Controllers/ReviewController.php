@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Comment;
 use App\Models\Project;
 use App\Models\Site;
 use App\Support\VisitRecorder;
@@ -70,6 +71,7 @@ class ReviewController extends Controller
     private function render(Request $request, Site $site, $others, ?Project $project, string $login)
     {
         $summary = $site->summary();
+        $admin = (bool) $request->user();
 
         return Inertia::render('review', [
             'site' => [
@@ -84,8 +86,23 @@ class ReviewController extends Controller
                 ?->filter(fn (array $pair) => $pair[0]->id === $site->id || $pair[0]->summary()['has_html'])
                 ->map(fn (array $pair) => ['name' => $pair[0]->name, 'url' => $pair[1], 'current' => $pair[0]->id === $site->id])
                 ->values(),
-            'admin_url' => $request->user() ? route('sites.show', $site) : null,
-            'login_url' => $request->user() ? null : $login,
+            'admin_url' => $admin ? route('sites.show', $site) : null,
+            'login_url' => $admin ? null : $login,
+            'comments' => $this->comments($site, $admin),
+            'comments_enabled' => $summary['comments_enabled'],
+            'comment_url' => route('comments.store', $site->slug),
         ]);
+    }
+
+    /** Admins: every thread. Guests: only threads started by guests, and only while the site lets clients comment; else null, no panel. */
+    private function comments(Site $site, bool $admin): ?array
+    {
+        if (! $admin && ! $site->comments_enabled) {
+            return null;
+        }
+
+        return $site->comments()->when($admin, fn ($q) => $q->threads(), fn ($q) => $q->visibleToGuests())
+            ->with('replies')->latest('id')->get()
+            ->map->forView($admin)->all();
     }
 }
