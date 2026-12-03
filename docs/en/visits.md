@@ -12,6 +12,8 @@ prevju shows whether and when your client opened a link. Each site and project c
 
 The [view](/en/projects#the-view-around-a-draft) itself doesn't count, the draft inside it counts like a directly opened one, with the domain the view's link was clicked on.
 
+Visits are anonymous. [Comments](/en/comments) are not: a client who comments leaves the name they typed.
+
 On a project page you see the visits of the project link and of all its sites, each with the version it was.
 
 ## What is not recorded

@@ -45,16 +45,18 @@ Eine Site sieht so aus:
     "review_url": "https://preview.example.com/view/k3j9x0aq1b",
     "has_password": true,
     "project_id": 1,
+    "comments_enabled": false,
     "file_count": 14,
     "has_html": true,
     "updated_at": "2026-10-28T13:12:00+00:00",
     "view_count": 4,
-    "last_viewed_at": "2026-10-28T14:32:10+00:00"
+    "last_viewed_at": "2026-10-28T14:32:10+00:00",
+    "open_comment_count": 2
   }
 }
 ```
 
-`url` ist der nackte Entwurf, `review_url` die [Ansicht](/de/projects#die-ansicht-um-den-entwurf) von prevju darum. Beide führen nur zu dieser einen Site.
+`url` ist der nackte Entwurf, `review_url` die [Ansicht](/de/projects#die-ansicht-um-den-entwurf) von prevju darum. Beide führen nur zu dieser einen Site. Mit `comments_enabled` (umschalten per `PATCH`) können Kunden in der Ansicht [kommentieren](/de/comments), schick ihnen dann `review_url`; `open_comment_count` zählt offene Kommentare. Endpunkte für die Kommentare selbst gibt es nicht.
 
 ## Hochladen
 

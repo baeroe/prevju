@@ -12,6 +12,8 @@ prevju zeigt dir, ob und wann dein Kunde einen Link geöffnet hat. Jede Site- un
 
 Die [Ansicht](/de/projects#die-ansicht-um-den-entwurf) selbst zählt nicht, der Entwurf darin zählt wie ein direkt geöffneter, mit der Domain, auf der der Link zur Ansicht geklickt wurde.
 
+Aufrufe sind anonym. [Kommentare](/de/comments) nicht: ein Kunde, der kommentiert, hinterlässt den eingegebenen Namen.
+
 Auf einer Projektseite siehst du die Aufrufe des Projektlinks und aller seiner Sites, jeweils mit der Version.
 
 ## Was nicht gezählt wird

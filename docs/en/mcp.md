@@ -30,8 +30,8 @@ A token has the same rights as the admin login. Create one per device so you can
 |---|---|
 | `get-compatibility` | Returns [What works](/en/what-works). Agents call it before uploading |
 | `list-sites`, `get-site` | Sites with link, password status and files |
-| `create-site` | New site, optionally with a password and in a project |
-| `update-site` | Rename, set or remove the password, move into or out of a project |
+| `create-site` | New site, optionally with a password, in a project and with client comments (`comments_enabled`) |
+| `update-site` | Rename, set or remove the password, move into or out of a project, switch client comments |
 | `list-projects`, `create-project` | [Projects](/en/projects): one client link for several sites |
 | `write-files` | Write generated text files (HTML, CSS, JS) directly |
 | `get-upload-url` | Signed 15-minute URL to upload a zip or binary file with `curl` |
@@ -40,7 +40,7 @@ A token has the same rights as the admin login. Create one per device so you can
 
 For a new version of a draft, agents upload with `replace`: the live site switches over in one step and is never empty in between. A failed upload changes nothing. To keep versions side by side for the client, agents create each version as its own site in a [project](/en/projects).
 
-Sites carry `url` (the bare draft) and `review_url` ([prevju's view](/en/projects#the-view-around-a-draft) around it). Agents may give you either one; `get-upload-url` returns both.
+Sites carry `url` (the bare draft) and `review_url` ([prevju's view](/en/projects#the-view-around-a-draft) around it). Agents may give you either one; `get-upload-url` returns both. For the client, agents give `review_url` if the site has `comments_enabled` (clients can only [comment](/en/comments) there), otherwise `url`.
 
 ## Limits
 
