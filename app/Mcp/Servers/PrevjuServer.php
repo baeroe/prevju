@@ -14,6 +14,7 @@ use Laravel\Mcp\Server\Attributes\Version;
     prevju hosts static HTML drafts for clients. A "site" is a folder of files served at its `url`, optionally behind a password.
     Before uploading anything, call get-compatibility and check the project against it (relative paths, build base, SPA routing). Fix the draft or tell the user if it won't work.
     Typical flow: get-compatibility, create-site, then write-files (text you generated) or get-upload-url (a zip or binary files on disk), then give the user the site's url.
+    To look at a draft, the user can also open its review_url: prevju's view with the draft in a frame, and for the logged-in admin a switch to the other sites of its project. url stays the bare draft.
     To publish a new version of a draft, upload with replace=true instead of deleting first: the live site switches over in one step.
     To let the client compare versions instead, create each version as its own site in one project (list-projects, create-project, project_id on create-site) and give the user the project's url: the client sees all versions there, newest first.
     To check whether the client has opened the link yet, call list-visits.

@@ -2,6 +2,8 @@ export type SiteCard = {
     id: number;
     name: string;
     url: string;
+    /** prevju's view around the draft, /view/<slug> */
+    review_url: string;
     preview_url: string;
     has_password: boolean;
     project_id: number | null;
@@ -41,4 +43,4 @@ export type ProjectCard = {
 export type ProjectOption = { id: number; name: string };
 
 /** A site on the client's project page; no preview where the viewer still needs the site's own password. */
-export type PublicSite = Omit<SiteCard, 'preview_url' | keyof VisitStats> & { preview_url: string | null };
+export type PublicSite = Omit<SiteCard, 'preview_url' | keyof VisitStats> & { preview_url: string | null; view_url: string };
