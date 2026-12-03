@@ -15,6 +15,31 @@ Open the view (**Open view** on the site page, or `review_url`). The comment ico
 
 If sending fails (session expired, too many comments in a minute, no connection), the text stays in the field and a message says what to do.
 
+## Marking a place
+
+Comments can point at a place in the draft instead of the whole page.
+
+![A marked place: numbered pins on the draft, the selected one in orange, the marked place above the comment field](/screenshots/en/comments-place.png)
+
+1. Click the crosshair in the bar (**Mark a place**). A note at the bottom says what to do, **Esc** cancels.
+2. Move over the draft: the element under the pointer gets a frame. Click it. Links don't open and the draft's own buttons don't react while you mark.
+3. The panel shows the marked place above the comment field; the × removes it. Write and send.
+
+On the draft, each open comment with a place shows a pin with its number (`#12`). Click a pin to select the comment in the list. Click the place under a comment in the list to open its page in the draft and scroll there. Pins only show for open comments of the page you're on; a resolved one shows while it's selected.
+
+prevju remembers the page (also routes of single-page apps) and the element: a selector, its opening tag and its text. If the draft changes with **Replace**, prevju finds the element again by its text, even when it moved. Is it gone, hidden or folded away, the comment stays in the list with **Place not visible right now** and the remembered text.
+
+On a phone, marking hides the panel; you scroll as usual and tap the place.
+
+**Keyboard:** marking needs a pointer. Write a general comment instead; pins are buttons with a name ("Comment #12").
+
+### Limits
+
+- **Disabled buttons** report no click and can't be marked. Mark the element around them.
+- **Embedded pages** (maps, videos, other iframes in the draft): you mark the whole frame, not what's inside.
+- **After a new version** an element may no longer exist. The comment then says **Place not visible right now**.
+- **Pages outside the draft:** if a link in the draft leads elsewhere (another host, another site, the prevju admin), pins and marking are off and **Back to the draft** brings you back. General comments still work there.
+
 ## Letting clients comment
 
 On the site page, switch on **Clients can comment**. Off by default.
@@ -38,7 +63,7 @@ Switching client comments off hides the clients' comments from clients; nothing 
 
 ## Privacy
 
-For a client comment prevju stores the name the client typed, the text and the time. No IP address, no email address, no cookie beyond the session the view needs anyway. Comments are deleted with the comment or with the site.
+For a client comment prevju stores the name the client typed, the text and the time, and for a marked place the page and the element (selector, tag, text from the draft). No IP address, no email address, no cookie beyond the session the view needs anyway. Comments are deleted with the comment or with the site.
 
 Unlike [visits](/en/visits), comments carry a name. If you let clients comment, mention it in your privacy policy (e.g. "comments on preview links with the name you enter, deleted with the preview").
 

@@ -241,4 +241,67 @@ class CommentTest extends TestCase
 
         $this->get('/project/comproj02')->assertInertia(fn (Assert $page) => $page->missing('sites.0.open_comment_count'));
     }
+
+    private function anchor(array $over = []): array
+    {
+        return [...['selector' => 'main > p:nth-of-type(2)', 'html' => '<p class="lead">', 'text' => 'Hallo Welt', 'x' => 0.25, 'y' => 1, 'viewport' => 1280], ...$over];
+    }
+
+    public function test_anchor_and_page_are_validated_and_stored(): void
+    {
+        $this->postComment(['body' => 'Hier', 'author_name' => 'Anna', 'page' => './about.html?x=1', 'anchor' => [...$this->anchor(), 'evil' => '<script>', 'color' => 'red']])->assertNoContent();
+
+        $comment = Comment::sole();
+        $this->assertSame('./about.html?x=1', $comment->page);
+        $this->assertSame($this->anchor(), $comment->anchor);
+        $this->get('/view/comsite01')->assertInertia(fn (Assert $page) => $page
+            ->where('comments.0.page', './about.html?x=1')
+            ->where('comments.0.anchor.selector', 'main > p:nth-of-type(2)')
+            ->missing('comments.0.anchor.evil'));
+    }
+
+    public function test_empty_anchor_text_is_kept_as_empty_string(): void
+    {
+        $this->postComment(['body' => 'Bild', 'author_name' => 'Anna', 'page' => './', 'anchor' => $this->anchor(['text' => '', 'html' => '<img src="a.png">'])])->assertNoContent();
+
+        $this->assertSame('', Comment::sole()->anchor['text']);
+    }
+
+    public function test_start_page_keeps_dot_slash_on_general_comments(): void
+    {
+        $this->postComment(['body' => 'Allgemein', 'author_name' => 'Anna', 'page' => './'])->assertNoContent();
+
+        $this->assertSame('./', Comment::sole()->page);
+        $this->assertNull(Comment::sole()->anchor);
+    }
+
+    public function test_too_long_or_invalid_anchor_values_are_rejected(): void
+    {
+        $base = ['body' => 'x', 'author_name' => 'Anna', 'page' => './'];
+        foreach ([
+            'anchor.selector' => ['selector' => str_repeat('a', 1001)],
+            'anchor.html' => ['html' => '<p '.str_repeat('a', 300).'>'],
+            'anchor.text' => ['text' => str_repeat('ä', 121)],
+            'anchor.x' => ['x' => 1.5],
+            'anchor.y' => ['y' => -0.1],
+            'anchor.viewport' => ['viewport' => 'wide'],
+        ] as $key => $over) {
+            $this->postComment([...$base, 'anchor' => $this->anchor($over)])->assertJsonValidationErrors($key);
+        }
+        $this->postComment([...$base, 'anchor' => ['x' => 0.5]])->assertJsonValidationErrors(['anchor.selector', 'anchor.html']);
+        $this->postComment([...$base, 'anchor' => 'body'])->assertJsonValidationErrors('anchor');
+        $this->postComment([...$base, 'page' => str_repeat('a', 1025)])->assertJsonValidationErrors('page');
+
+        $this->assertSame(0, Comment::count());
+    }
+
+    public function test_replies_have_no_anchor_or_page(): void
+    {
+        $thread = $this->thread('guest');
+        $this->postComment(['body' => 'Antwort', 'author_name' => 'Anna', 'parent_id' => $thread->id, 'page' => './', 'anchor' => $this->anchor()])->assertNoContent();
+
+        $reply = $thread->replies()->sole();
+        $this->assertNull($reply->anchor);
+        $this->assertNull($reply->page);
+    }
 }

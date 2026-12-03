@@ -20,9 +20,9 @@ class Comment extends Model
 
     public const GUEST = 'guest';
 
-    protected $fillable = ['site_id', 'parent_id', 'author', 'author_name', 'body', 'resolved_at'];
+    protected $fillable = ['site_id', 'parent_id', 'author', 'author_name', 'body', 'resolved_at', 'page', 'anchor'];
 
-    protected $casts = ['resolved_at' => 'datetime'];
+    protected $casts = ['resolved_at' => 'datetime', 'anchor' => 'array'];
 
     public function site(): BelongsTo
     {
@@ -59,6 +59,9 @@ class Comment extends Model
             'created_at' => $this->created_at->toIso8601String(),
             ...$this->parent_id ? [] : [
                 'resolved_at' => $this->resolved_at?->toIso8601String(),
+                // both come from the browser: foreign text, the view only compares and shows it as text
+                'page' => $this->page,
+                'anchor' => $this->anchor,
                 'replies' => $this->replies->map->forView($admin)->values(),
             ],
         ];

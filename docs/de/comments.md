@@ -15,6 +15,31 @@ In der [Ansicht um den Entwurf](/de/projects#die-ansicht-um-den-entwurf) schreib
 
 Scheitert das Senden (Sitzung abgelaufen, zu viele Kommentare in einer Minute, keine Verbindung), bleibt der Text im Feld, und eine Meldung sagt, was zu tun ist.
 
+## Stellen markieren
+
+Ein Kommentar kann auf eine Stelle im Entwurf zeigen statt auf die ganze Seite.
+
+![Eine markierte Stelle: nummerierte Pins auf dem Entwurf, der gewählte in Orange, die markierte Stelle über dem Kommentarfeld](/screenshots/de/comments-place.png)
+
+1. Klicke auf das Fadenkreuz in der Leiste (**Stelle markieren**). Unten steht, was zu tun ist, **Esc** bricht ab.
+2. Fahre über den Entwurf: das Element unter dem Zeiger bekommt einen Rahmen. Klicke es an. Links öffnen sich nicht, und die Buttons des Entwurfs reagieren nicht, solange du markierst.
+3. Das Panel zeigt die markierte Stelle über dem Kommentarfeld, das × entfernt sie. Schreiben, senden.
+
+Auf dem Entwurf zeigt jeder offene Kommentar mit Stelle einen Pin mit seiner Nummer (`#12`). Ein Klick auf den Pin wählt den Kommentar in der Liste. Ein Klick auf die Stelle unter einem Kommentar in der Liste öffnet dessen Seite im Entwurf und scrollt dorthin. Pins gibt es nur für offene Kommentare der Seite, die gerade offen ist; ein erledigter zeigt sich, solange er gewählt ist.
+
+prevju merkt sich die Seite (auch Routen von Single-Page-Apps) und das Element: einen Selektor, sein öffnendes Tag und seinen Text. Ändert sich der Entwurf mit **Ersetzen**, findet prevju das Element über seinen Text wieder, auch wenn es verschoben ist. Ist es weg, versteckt oder zugeklappt, bleibt der Kommentar in der Liste, mit **Stelle gerade nicht zu sehen** und dem gemerkten Text.
+
+Auf dem Handy blendet das Markieren das Panel aus; du scrollst wie gewohnt und tippst auf die Stelle.
+
+**Tastatur:** Markieren braucht Maus oder Finger. Schreib stattdessen einen allgemeinen Kommentar; Pins sind Buttons mit Namen („Kommentar #12“).
+
+### Grenzen
+
+- **Deaktivierte Buttons** melden keinen Klick und lassen sich nicht markieren. Markiere das Element drumherum.
+- **Eingebettete Seiten** (Karten, Videos, andere iframes im Entwurf): du markierst den ganzen Rahmen, nicht seinen Inhalt.
+- **Nach einer neuen Version** gibt es ein Element vielleicht nicht mehr. Der Kommentar sagt dann **Stelle gerade nicht zu sehen**.
+- **Seiten außerhalb des Entwurfs:** führt ein Link im Entwurf woanders hin (anderer Host, andere Site, der prevju-Admin), sind Pins und Markieren aus, und **Zurück zum Entwurf** bringt dich zurück. Allgemeine Kommentare gehen dort weiter.
+
 ## Kunden kommentieren lassen
 
 Schalte auf der Site-Seite **Kunden dürfen kommentieren** ein. Standard ist aus.
@@ -38,7 +63,7 @@ Schaltest du Kunden-Kommentare aus, sind die Kommentare der Kunden für Kunden a
 
 ## Datenschutz
 
-Zu einem Kunden-Kommentar speichert prevju den eingegebenen Namen, den Text und die Uhrzeit. Keine IP-Adresse, keine Mail-Adresse, kein Cookie außer der Sitzung, die die Ansicht ohnehin braucht. Kommentare werden mit dem Kommentar oder mit der Site gelöscht.
+Zu einem Kunden-Kommentar speichert prevju den eingegebenen Namen, den Text und die Uhrzeit, bei einer markierten Stelle dazu die Seite und das Element (Selektor, Tag, Text aus dem Entwurf). Keine IP-Adresse, keine Mail-Adresse, kein Cookie außer der Sitzung, die die Ansicht ohnehin braucht. Kommentare werden mit dem Kommentar oder mit der Site gelöscht.
 
 Anders als [Aufrufe](/de/visits) tragen Kommentare einen Namen. Wenn du Kunden kommentieren lässt, nenne das in deiner Datenschutzerklärung (z. B. „Kommentare zu Vorschau-Links mit dem angegebenen Namen, gelöscht mit der Vorschau“).
 

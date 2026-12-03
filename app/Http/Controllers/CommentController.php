@@ -27,13 +27,34 @@ class CommentController extends Controller
                     $q->where('author', Comment::GUEST);
                 }
             })],
+            // first comments only: the page that was open ("./" for the start page, never empty) and the marked element
+            'page' => 'nullable|string|max:1024',
+            'anchor' => 'nullable|array',
+            'anchor.selector' => 'required_with:anchor|string|max:1000',
+            'anchor.html' => 'required_with:anchor|string|max:300',
+            'anchor.text' => 'nullable|string|max:120',
+            'anchor.x' => 'required_with:anchor|numeric|between:0,1',
+            'anchor.y' => 'required_with:anchor|numeric|between:0,1',
+            'anchor.viewport' => 'required_with:anchor|integer|between:1,100000',
         ]);
+        $thread = empty($data['parent_id']);
+        // only the validated keys: whatever else the browser sends is dropped
+        $anchor = $thread && ! empty($data['anchor']) ? [
+            'selector' => $data['anchor']['selector'],
+            'html' => $data['anchor']['html'],
+            'text' => $data['anchor']['text'] ?? '',
+            'x' => (float) $data['anchor']['x'],
+            'y' => (float) $data['anchor']['y'],
+            'viewport' => (int) $data['anchor']['viewport'],
+        ] : null;
 
         $comment = $site->comments()->create([
             'parent_id' => $data['parent_id'] ?? null,
             'author' => $admin ? Comment::ADMIN : Comment::GUEST,
             'author_name' => $admin ? null : $data['author_name'],
             'body' => $data['body'],
+            'page' => $thread ? ($data['page'] ?? null) : null,
+            'anchor' => $anchor,
         ]);
         // a reply from the browser reopens a resolved thread
         if ($comment->parent_id) {

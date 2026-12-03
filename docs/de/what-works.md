@@ -13,6 +13,7 @@ Jede Site wird unter `<APP_URL>/s/<slug>/` ausgeliefert, nicht im Root der Domai
 | Neu laden / Deep-Link in eine SPA-Route | ✅ | Unbekannte Pfade ohne Dateiendung liefern die `index.html` der Site |
 | Server-Code (PHP, Node, APIs) | ❌ | Nur Dateien |
 | Links mit `target="_top"`, Frame-Busting (`top.location = …`) | ⚠️ | Gehen, verlassen aber die Ansicht von prevju zum nackten Entwurf |
+| Stellen für Kommentare markieren: deaktivierte Buttons, Inhalt eingebetteter iframes (Karten, Videos) | ⚠️ | Lassen sich nicht einzeln markieren: das Element drumherum markieren oder allgemein kommentieren, siehe [Kommentare](/de/comments#grenzen) |
 | Darkmode im Entwurf (`prefers-color-scheme`) | ✅ | Folgt dem Gerät des Besuchers. Die Vorschauen im Admin zeigen in Firefox und Safari die helle Fassung, in Chrome den Modus des Admins |
 
 **Vite, Hash-Routing** (am einfachsten, funktioniert mit jedem Slug):
